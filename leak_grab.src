@@ -1,0 +1,103 @@
+// LEAK pivot grabber. Runs ON a machine inside the target's network, dropped and
+// built there by LEAK. It uses the router's device_ports to find the sealed-off
+// victim's real open ports, exploits one, then copies or deletes the file.
+// params: 0 = victim LAN IP, 1 = file path, 2 = output dir, 3 = mode ("get"/"del").
+// __METAXPATH__ is replaced by LEAK with the metaxploit.so path it dropped here.
+metax = include_lib("__METAXPATH__")
+me = get_shell
+host = me.host_computer
+
+vip = params[0]
+fpath = params[1]
+od = params[2]
+mode = params[3]
+
+host.touch(od, "leak_status.txt")
+sf = host.File(od + "/leak_status.txt")
+sf.set_content("")
+rec = function(s)
+    cur = sf.get_content
+    if cur == null then cur = ""
+    sf.set_content(cur + s + char(10))
+end function
+
+if metax == null then
+    rec("FAIL metaxploit not loaded on the pivot")
+    exit
+end if
+
+shellOn = function(ip, port)
+    session = metax.net_use(ip, port)
+    if session == null then return null
+    lib = session.dump_lib
+    if lib == null then return null
+    weak = metax.scan(lib)
+    if typeof(weak) != "list" then return null
+    for addr in weak
+        dinfo = metax.scan_address(lib, addr)
+        if dinfo == null then continue
+        for seg in dinfo.split("Unsafe check: ")[1:]
+            a = seg.indexOf("<b>")
+            b = seg.indexOf("</b>")
+            if a == null or b == null then continue
+            r = lib.overflow(addr, seg[a + 3 : b])
+            if typeof(r) == "shell" and r.host_computer != null then return r
+        end for
+    end for
+    return null
+end function
+
+rt = get_router
+if rt == null then
+    rec("FAIL no router on the pivot")
+    exit
+end if
+ports = rt.device_ports(vip)
+if typeof(ports) != "list" then
+    rec("FAIL device_ports " + ports)
+    exit
+end if
+openList = []
+for p in ports
+    if not p.is_closed then openList.push(p.port_number)
+end for
+if openList.len == 0 then
+    rec("SEALED " + vip + " has no open ports")
+    exit
+end if
+rec("PORTS " + openList.join(","))
+
+vs = null
+for pn in openList
+    vs = shellOn(vip, pn)
+    if vs != null then break
+end for
+if vs == null then
+    rec("FAIL no shell on " + vip)
+    exit
+end if
+rec("SHELL " + vs.host_computer.get_name)
+
+name = fpath.split("/")[-1]
+if mode == "del" then
+    f = vs.host_computer.File(fpath)
+    if f == null then
+        rec("FAIL file not found")
+    else
+        dr = f.delete
+        if dr == "" or dr == null then
+            rec("DELETED " + fpath)
+        else
+            rec("FAIL delete " + dr)
+        end if
+    end if
+else
+    res = vs.scp(fpath, od, me)
+    lf = host.File(od + "/" + name)
+    if lf != null then
+        rec("GOT " + name + " " + lf.size)
+    else
+        rec("FAIL scp " + res)
+    end if
+end if
+rec("DONE")

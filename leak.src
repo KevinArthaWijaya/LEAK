@@ -1,0 +1,3089 @@
+// LEAK - Grey Hack
+
+VERSION = "1.13.0"
+
+// Pixel art: each character holds two pixels. The text color paints the upper
+// one and <mark> the lower one. One string per line, as the game requires.
+logo = []
+logo.push("                       <color=#fff0a0>▄▄                       </color>")
+logo.push("               <color=#ffda57>▄      ▄</color><mark=#ffda57ff><color=#ffe57c>▀▀</color></mark><color=#ffda57>▄      ▄               </color>")
+logo.push("        <color=#fabf2d>▄     ▄</color><mark=#fabf2dff><color=#ffcf33>▀</color></mark><color=#fabf2d>▄    </color><mark=#fabf2dff><color=#ffcf33>▀</color></mark><mark=#ff2e4dff><color=#ffcf33>▀▀▀▀</color></mark><mark=#fabf2dff><color=#ffcf33>▀</color></mark>    <color=#fabf2d>▄</color><mark=#fabf2dff><color=#ffcf33>▀</color></mark><color=#fabf2d>▄     ▄        </color>")
+logo.push("       <color=#f0a020>▄</color><mark=#f0a020ff><color=#f5b026>▀</color></mark><color=#f0a020>▄   </color><mark=#f0a020ff><color=#f5b026>▀▀</color></mark><mark=#f0a020ff><color=#25b86b>▀</color></mark><mark=#f0a020ff><color=#f5b026>▀▀</color></mark> <color=#f0a020>▄</color><mark=#f0a020ff><color=#f5b026>▀▀</color></mark><mark=#f0a020ff><color=#ff2e4d>▀▀▀▀</color></mark><mark=#f0a020ff><color=#f5b026>▀▀</color></mark><color=#f0a020>▄ </color><mark=#f0a020ff><color=#f5b026>▀▀</color></mark><mark=#f0a020ff><color=#25b86b>▀</color></mark><mark=#f0a020ff><color=#f5b026>▀▀</color></mark>   <color=#f0a020>▄</color><mark=#f0a020ff><color=#f5b026>▀</color></mark><color=#f0a020>▄       </color>")
+logo.push("      <mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark><mark=#b8780fff><color=#ffcf33>▀▀▀</color></mark><mark=#b8780fff><color=#e01b3c>▀</color></mark>      ")
+logo.push("       <color=#8e0f1a>▄</color><mark=#8e0f1aff><color=#ffcf33>▀</color></mark><mark=#ffcf33ff><color=#ffcf33>██████</color></mark><mark=#ffcf33ff><color=#f5382f>▀▀▀▀</color></mark><mark=#f2352eff><color=#f5382f>▀▀▀▀</color></mark><mark=#ff6a50ff><color=#ff6a50>██</color></mark><mark=#f2352eff><color=#f5382f>▀▀▀▀</color></mark><mark=#ffcf33ff><color=#f5382f>▀▀▀▀</color></mark><mark=#ffcf33ff><color=#ffcf33>██████</color></mark><mark=#8e0f1aff><color=#ffcf33>▀</color></mark><color=#8e0f1a>▄       </color>")
+logo.push("    <color=#ffcf33>▄▄▄</color><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#eb2f2cff><color=#8e0f1a>▀</color></mark><mark=#eb2f2cff><color=#ef322d>▀</color></mark><mark=#1a0508ff><color=#ef322d>▀▀</color></mark><mark=#ffffffff><color=#ffcf33>▀▀▀▀▀</color></mark><mark=#1a0508ff><color=#ffcf33>▀▀</color></mark><mark=#eb2f2cff><color=#ffcf33>▀▀▀</color></mark><mark=#eb2f2cff><color=#ef322d>▀</color></mark><mark=#ff6a50ff><color=#ff6a50>██</color></mark><mark=#eb2f2cff><color=#ef322d>▀</color></mark><mark=#eb2f2cff><color=#ffcf33>▀▀▀</color></mark><mark=#1a0508ff><color=#ffcf33>▀▀</color></mark><mark=#ffffffff><color=#ffcf33>▀▀▀▀▀</color></mark><mark=#1a0508ff><color=#ef322d>▀▀</color></mark><mark=#eb2f2cff><color=#ef322d>▀</color></mark><mark=#eb2f2cff><color=#8e0f1a>▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><color=#ffcf33>▄▄▄    </color>")
+logo.push("    <mark=#ffcf33ff><color=#ffcf33>███</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#e52a2bff><color=#e82c2b>▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#ffb21aff><color=#ffffff>▀</color></mark><mark=#1a0508ff><color=#ffb21a>▀▀▀</color></mark><mark=#ffb21aff><color=#ffffff>▀</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#e52a2bff><color=#e82c2b>▀▀▀</color></mark><mark=#ff6a50ff><color=#ff6a50>██</color></mark><mark=#e52a2bff><color=#e82c2b>▀▀▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#ffb21aff><color=#ffffff>▀</color></mark><mark=#1a0508ff><color=#ffb21a>▀▀▀</color></mark><mark=#ffb21aff><color=#ffffff>▀</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#e52a2bff><color=#e82c2b>▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#ffcf33ff><color=#ffcf33>███</color></mark>    ")
+logo.push("    <mark=#ffcf33ff><color=#e01b3c>▀▀▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#de2429ff><color=#e2272a>▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#ffffffff><color=#ffb21a>▀</color></mark><mark=#ffb21aff><color=#1a0508>▀▀▀</color></mark><mark=#ffffffff><color=#ffb21a>▀</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#de2429ff><color=#e2272a>▀▀</color></mark><mark=#ff5a45ff><color=#ff5a45>█</color></mark><mark=#ff8a6bff><color=#ff8a6b>██</color></mark><mark=#ff5a45ff><color=#ff5a45>█</color></mark><mark=#de2429ff><color=#e2272a>▀▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#ffffffff><color=#ffb21a>▀</color></mark><mark=#ffb21aff><color=#1a0508>▀▀▀</color></mark><mark=#ffffffff><color=#ffb21a>▀</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#de2429ff><color=#e2272a>▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#ffcf33ff><color=#e01b3c>▀▀▀</color></mark>    ")
+logo.push("    <mark=#b8780fff><color=#b8780f>███</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#ff7a5cff><color=#ff7a5c>██</color></mark><mark=#ff7a5cff><color=#1a0508>▀</color></mark><mark=#d81e27ff><color=#1a0508>▀</color></mark><mark=#1a0508ff><color=#ffffff>▀▀▀▀▀</color></mark><mark=#d81e27ff><color=#1a0508>▀▀</color></mark><mark=#d81e27ff><color=#db2128>▀</color></mark><mark=#ff5a45ff><color=#db2128>▀</color></mark><mark=#1a0508ff><color=#ff5a45>▀▀</color></mark><mark=#ff8a6bff><color=#ff8a6b>██</color></mark><mark=#1a0508ff><color=#ff5a45>▀▀</color></mark><mark=#ff5a45ff><color=#db2128>▀</color></mark><mark=#d81e27ff><color=#db2128>▀</color></mark><mark=#d81e27ff><color=#1a0508>▀▀</color></mark><mark=#1a0508ff><color=#ffffff>▀▀▀▀▀</color></mark><mark=#d81e27ff><color=#1a0508>▀</color></mark><mark=#ff7a5cff><color=#1a0508>▀</color></mark><mark=#ff7a5cff><color=#ff7a5c>██</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#b8780fff><color=#b8780f>███</color></mark>    ")
+logo.push("       <mark=#8e0f1aff><color=#8e0f1a>██</color></mark><mark=#cd1b25ff><color=#ffcf33>▀</color></mark><mark=#1a0508ff><color=#ffcf33>▀</color></mark><mark=#ffffffff><color=#ffcf33>▀▀▀▀▀▀▀▀▀▀</color></mark><mark=#ffffffff><color=#d31d26>▀▀▀▀▀▀</color></mark><mark=#ffffffff><color=#ffcf33>▀▀▀▀▀▀▀▀▀▀</color></mark><mark=#1a0508ff><color=#ffcf33>▀</color></mark><mark=#cd1b25ff><color=#ffcf33>▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>██</color></mark>       ")
+logo.push("       <color=#8e0f1a>▀</color><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><mark=#8e0f1aff><color=#c81a25>▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#ffffffff><color=#ffffff>███</color></mark><mark=#1a0508ff><color=#ffffff>▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#1a0508ff><color=#ffffff>▀▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#b3122cff><color=#ffffff>▀</color></mark><mark=#ff6a55ff><color=#ffffff>▀</color></mark><mark=#ff6a55ff><color=#1a0508>▀</color></mark><mark=#ff6a55ff><color=#ffffff>▀▀▀▀</color></mark><mark=#ff6a55ff><color=#1a0508>▀</color></mark><mark=#ff6a55ff><color=#ffffff>▀</color></mark><mark=#b3122cff><color=#ffffff>▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#1a0508ff><color=#ffffff>▀▀</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#1a0508ff><color=#ffffff>▀</color></mark><mark=#ffffffff><color=#ffffff>███</color></mark><mark=#1a0508ff><color=#1a0508>█</color></mark><mark=#8e0f1aff><color=#c81a25>▀</color></mark><mark=#8e0f1aff><color=#8e0f1a>█</color></mark><color=#8e0f1a>▀       </color>")
+logo.push("        <color=#8e0f1a>▀▀</color><mark=#8e0f1aff><color=#1a0508>▀</color></mark><mark=#8e0f1aff><color=#ffffff>▀</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#1a0508ff><color=#1a0508>█████</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark><mark=#fc5f50ff><color=#fe6553>▀▀▀</color></mark><mark=#ffe27aff><color=#fe6553>▀▀</color></mark><mark=#fc5f50ff><color=#fe6553>▀▀▀</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark><mark=#1a0508ff><color=#1a0508>█████</color></mark><mark=#ffffffff><color=#ffffff>██</color></mark><mark=#8e0f1aff><color=#ffffff>▀</color></mark><mark=#8e0f1aff><color=#1a0508>▀</color></mark><color=#8e0f1a>▀▀        </color>")
+logo.push("          <color=#8e0f1a>▀▀</color><mark=#8e0f1aff><color=#1a0508>▀▀</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#ad1321ff><color=#1a0508>▀</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#ad1321ff><color=#1a0508>▀</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark><mark=#f9554cff><color=#fb5a4e>▀▀▀</color></mark><mark=#ffb21aff><color=#ffe27a>▀▀</color></mark><mark=#f9554cff><color=#fb5a4e>▀▀▀</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#ad1321ff><color=#1a0508>▀</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#ad1321ff><color=#1a0508>▀</color></mark><mark=#ad1321ff><color=#ffffff>▀</color></mark><mark=#8e0f1aff><color=#1a0508>▀▀</color></mark><color=#8e0f1a>▀▀          </color>")
+logo.push("              <color=#8e0f1a>▀▀</color><color=#a81220>▀▀▀</color><mark=#b3122cff><color=#b3122c>█</color></mark><mark=#f64a47ff><color=#f84f4a>▀▀▀</color></mark><mark=#ffe27aff><color=#ffb21a>▀▀</color></mark><mark=#f64a47ff><color=#f84f4a>▀▀▀</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark><color=#a81220>▀▀▀</color><color=#8e0f1a>▀▀              </color>")
+logo.push("                   <mark=#b3122cff><color=#b3122c>█</color></mark><mark=#f33f43ff><color=#f54445>▀▀▀</color></mark><mark=#ffb21aff><color=#ffe27a>▀▀</color></mark><mark=#f33f43ff><color=#f54445>▀▀▀</color></mark><mark=#b3122cff><color=#b3122c>█</color></mark>                   ")
+logo.push("                   <color=#b3122c>▀</color><mark=#b3122cff><color=#f23a41>▀</color></mark><mark=#f0343eff><color=#f23a41>▀▀</color></mark><mark=#ffe27aff><color=#ffb21a>▀▀</color></mark><mark=#f0343eff><color=#f23a41>▀▀</color></mark><mark=#b3122cff><color=#f23a41>▀</color></mark><color=#b3122c>▀                   </color>")
+logo.push("                     <color=#b3122c>▀</color><color=#ef2f3c>▀</color><color=#ffe27a>▀▀</color><color=#ef2f3c>▀</color><color=#b3122c>▀                     </color>")
+logo.push("   <color=#ffe98a>▄▄▄        ▄▄▄▄▄▄▄▄▄    ▄▄▄▄▄    ▄▄▄   ▄▄▄   </color>")
+logo.push("   <mark=#ffba2aff><color=#ffd15a>▀▀▀</color></mark>        <mark=#ffba2aff><color=#ffd15a>▀▀▀</color></mark><color=#ffd15a>▀▀▀▀▀▀  </color><color=#ffba2a>▄</color><mark=#ffba2aff><color=#ffd15a>▀▀</color></mark><color=#ffd15a>▀▀▀</color><mark=#ffba2aff><color=#ffd15a>▀▀</color></mark><color=#ffba2a>▄  </color><mark=#ffba2aff><color=#ffd15a>▀▀▀</color></mark> <color=#ffba2a>▄</color><mark=#ffba2aff><color=#ffd15a>▀▀</color></mark><color=#ffd15a>▀    </color>")
+logo.push("   <mark=#f4631eff><color=#fb931b>▀▀▀</color></mark>        <mark=#f4631eff><color=#fb931b>▀▀▀▀▀▀▀</color></mark>    <mark=#f4631eff><color=#fb931b>▀▀▀</color></mark><color=#f4631e>▄▄▄</color><mark=#f4631eff><color=#fb931b>▀▀▀</color></mark>  <mark=#f4631eff><color=#fb931b>▀▀▀▀▀▀</color></mark>      ")
+logo.push("   <mark=#d92628ff><color=#ea3d21>▀▀▀</color></mark><color=#d92628>▄▄▄▄▄▄  </color><mark=#d92628ff><color=#ea3d21>▀▀▀</color></mark><color=#d92628>▄▄▄▄▄▄  </color><mark=#d92628ff><color=#ea3d21>▀▀▀</color></mark><color=#ea3d21>▀▀▀</color><mark=#d92628ff><color=#ea3d21>▀▀▀</color></mark>  <mark=#d92628ff><color=#ea3d21>▀▀▀</color></mark> <color=#ea3d21>▀</color><mark=#d92628ff><color=#ea3d21>▀▀</color></mark><color=#d92628>▄    </color>")
+logo.push("   <color=#c8102e>▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀  ▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀   </color>")
+logo.push("          <color=#ffcf33>~ your secrets always leak ~          </color>")
+
+// ---------------------------------------------------------------- settings
+
+GOLD = "#ffcf33"
+RED = "#e01b24"
+GREEN = "#5dff9b"
+BLUE = "#4fc3f7"
+GRAY = "#8f8f9a"
+WHITE = "#ffffff"
+
+DATA_FOLDER = "LeakData"
+WIFI_FOLDER = "wifi"
+WIFI_FILE = "passwords.txt"
+MAIL_FOLDER = "mail"
+MAIL_FILE = "account.txt"
+CONFIG_FOLDER = "config"
+MODE_FILE = "mode.txt"
+CLEAR_FILE = "clearlogs.txt"
+CACHE_FOLDER = "cache"
+CACHE_FILE = "vulns.txt"
+
+host = get_shell.host_computer
+
+// ---------------------------------------------------------------- text
+
+paint = function(color, text)
+    return "<color=" + color + ">" + text + "</color>"
+end function
+
+// The highlight is drawn over letters, so it has to stay see-through
+fill = function(color, text)
+    return "<mark=" + color + "50>" + text + "</mark>"
+end function
+
+pad = function(text, width)
+    text = str(text)
+    if text.len > width then return text[:width]
+    return text + " " * (width - text.len)
+end function
+
+// Centers one line, so it follows the width of the terminal window.
+// The game renders every line separately, so each line needs its own tag.
+center = function(text)
+    return "<align=center>" + text + "</align>"
+end function
+
+// ---------------------------------------------------------------- storage
+
+// Under sudo the data still goes to the player's home, not to /root
+userHome = function()
+    if active_user != "root" then return home_dir
+    for folder in host.File("/home").get_folders
+        if folder.name != "guest" then return folder.path
+    end for
+    return home_dir
+end function
+
+// Files made as root are handed to the owner of the folder they are in
+matchOwner = function(file)
+    if active_user != "root" then return
+    owner = file.parent.owner
+    file.set_owner(owner)
+    file.set_group(owner)
+end function
+
+openFolder = function(parentPath, name)
+    path = parentPath + "/" + name
+    if host.File(path) == null then
+        host.create_folder(parentPath, name)
+        folder = host.File(path)
+        if folder != null then matchOwner(folder)
+    end if
+    return path
+end function
+
+openDataFile = function(folderName, fileName)
+    folder = openFolder(openFolder(userHome, DATA_FOLDER), folderName)
+    path = folder + "/" + fileName
+    if host.File(path) == null then
+        host.touch(folder, fileName)
+        file = host.File(path)
+        if file != null then matchOwner(file)
+    end if
+    return host.File(path)
+end function
+
+// One network per line: BSSID : ESSID : PASSWORD
+loadWifi = function()
+    saved = {}
+    file = openDataFile(WIFI_FOLDER, WIFI_FILE)
+    if file == null or not file.has_permission("r") then return saved
+    content = file.get_content
+    if content == null then return saved
+    for line in content.split(char(10))
+        parts = line.split(" : ")
+        if parts.len == 3 and parts[0] != "BSSID" then saved[parts[0]] = {"essid": parts[1], "password": parts[2]}
+    end for
+    return saved
+end function
+
+saveWifi = function(network, password)
+    saved = loadWifi
+    saved[network.bssid] = {"essid": network.essid, "password": password}
+    lines = ["BSSID : ESSID : PASSWORD"]
+    for item in saved
+        lines.push(item.key + " : " + item.value.essid + " : " + item.value.password)
+    end for
+    file = openDataFile(WIFI_FOLDER, WIFI_FILE)
+    if file == null then return false
+    return file.set_content(lines.join(char(10))) == 1
+end function
+
+// ---------------------------------------------------------------- wifi
+
+loadCrypto = function()
+    for path in ["/lib/crypto.so", home_dir + "/crypto.so", current_path + "/crypto.so"]
+        lib = include_lib(path)
+        if lib != null then return lib
+    end for
+    return null
+end function
+
+findWifiCard = function()
+    for line in host.network_devices.split(char(10))
+        if line.indexOf("wlan") == 0 then return line.split(" ")[0]
+    end for
+    return null
+end function
+
+scanWifi = function(device)
+    networks = []
+    lines = host.wifi_networks(device)
+    if lines == null then return networks
+    for line in lines
+        parts = line.split(" ")
+        if parts.len < 3 then continue
+        network = {}
+        network.bssid = parts[0]
+        network.power = parts[1][:-1].to_int
+        network.essid = parts[2:].join(" ")
+        networks.push(network)
+    end for
+    networks.sort("power")
+    networks.reverse
+    return networks
+end function
+
+// Captures ACKs once and tries to read the password from them
+captureWifi = function(crypto, network, acks)
+    capturePath = current_path + "/file.cap"
+    old = host.File(capturePath)
+    if old != null then old.delete
+
+    attackScreen(network, acks)
+    result = crypto.aireplay(network.bssid, network.essid, acks)
+    if typeof(result) == "string" then return {"error": result}
+
+    capture = host.File(capturePath)
+    if capture == null or not capture.has_permission("r") then return {"error": "Can't read the capture file. Run leak from " + home_dir}
+    password = crypto.aircrack(capturePath)
+    capture.delete
+    if not password then return {"retry": true, "error": "Not enough ACKs to crack " + network.essid}
+    return {"password": password}
+end function
+
+// Returns {"password": ...} or {"error": ...}
+crackWifi = function(crypto, device, network)
+    // The capture file is written to the terminal's current folder
+    folder = host.File(current_path)
+    if folder == null or not folder.has_permission("w") then return {"error": "Can't write here. Run leak from " + home_dir}
+
+    result = crypto.airmon("start", device)
+    if typeof(result) == "string" then return {"error": result}
+    if result != 1 then return {"error": "Could not start monitor mode"}
+
+    // The formula is the quick estimate. The game manual's amounts are the
+    // safe ones: 7,000 ACKs with good power and up to 20,000 with low power.
+    result = captureWifi(crypto, network, quickAcks(network))
+    if result.hasIndex("retry") then
+        acks = 20000
+        if network.power >= 50 then acks = 7000
+        result = captureWifi(crypto, network, acks)
+    end if
+    crypto.airmon("stop", device)
+    return result
+end function
+
+signalBars = function(power)
+    if power >= 75 then return paint(GREEN, "▂▄▆█")
+    if power >= 50 then return paint(BLUE, "▂▄▆") + " "
+    if power >= 25 then return paint(GOLD, "▂▄") + "  "
+    return paint(RED, "▂") + "   "
+end function
+
+// ---------------------------------------------------------------- screen
+
+// Two layouts. Wide fills a maximised terminal (188 x 35). Compact is a single
+// ~84-wide column that fits inside a snapped window without ever wrapping. The
+// game has no API to read the terminal size, so the mode is chosen by hand
+// (F5 to toggle, or the F11 Settings page) and remembered between runs.
+// If a snapped window is shorter than COMPACT_HEIGHT, Compact scrolls instead
+// of corrupting; lower COMPACT_HEIGHT to match a very short snap zone.
+WIDE_WIDTH = 188
+WIDE_HEIGHT = 35
+COMPACT_WIDTH = 84
+COMPACT_HEIGHT = 30
+// Current size, set by setMode from the saved mode at startup.
+SCREEN_WIDTH = WIDE_WIDTH
+SCREEN_HEIGHT = WIDE_HEIGHT
+// Column of the vertical line between the main area and the right side (wide)
+DIVIDER = 130
+
+app = {"page": "dashboard", "message": "", "device": null, "crypto": null, "networks": [], "selected": 0, "saved": {}, "connected": null, "wifiMessage": "", "mailbox": null, "mails": null, "mail": 0, "scroll": 0, "tool": 0, "mailFlags": {}, "attackPort": 0, "probeLines": [], "credView": "menu", "runLines": [], "mode": "wide", "settingSel": 0, "autoClear": true, "vulns": {}}
+rows = []
+
+// ---------------------------------------------------------------- mode
+
+compactMode = function()
+    return app.mode == "compact"
+end function
+
+// Switches the current layout size. Called from the saved setting at startup
+// and from F5 / the Settings page.
+setMode = function(mode)
+    if mode != "compact" then mode = "wide"
+    app.mode = mode
+    if mode == "compact" then
+        globals.SCREEN_WIDTH = COMPACT_WIDTH
+        globals.SCREEN_HEIGHT = COMPACT_HEIGHT
+    else
+        globals.SCREEN_WIDTH = WIDE_WIDTH
+        globals.SCREEN_HEIGHT = WIDE_HEIGHT
+    end if
+end function
+
+loadModeSetting = function()
+    file = openDataFile(CONFIG_FOLDER, MODE_FILE)
+    if file == null then return "wide"
+    content = file.get_content
+    if content == null then return "wide"
+    if content.trim == "compact" then return "compact"
+    return "wide"
+end function
+
+saveModeSetting = function()
+    file = openDataFile(CONFIG_FOLDER, MODE_FILE)
+    if file != null then file.set_content(app.mode)
+end function
+
+loadClearSetting = function()
+    file = openDataFile(CONFIG_FOLDER, CLEAR_FILE)
+    if file == null then return true
+    content = file.get_content
+    if content == null then return true
+    return content.trim != "off"
+end function
+
+saveClearSetting = function()
+    file = openDataFile(CONFIG_FOLDER, CLEAR_FILE)
+    if file == null then return
+    state = "on"
+    if not app.autoClear then state = "off"
+    file.set_content(state)
+end function
+
+// Vulnerability cache: once an exploit opens a session on wan:port, remember its
+// address and name so the next hack skips the slow metaxploit scan. One line per
+// target, tab-separated: "wan:port <tab> address <tab> exploit".
+loadVulnCache = function()
+    app.vulns = {}
+    file = openDataFile(CACHE_FOLDER, CACHE_FILE)
+    if file == null or not file.has_permission("r") then return
+    content = file.get_content
+    if content == null then return
+    for line in content.split(char(10))
+        parts = line.split(char(9))
+        if parts.len == 3 then app.vulns[parts[0]] = {"addr": parts[1], "exploit": parts[2]}
+    end for
+end function
+
+cacheVuln = function(wan, port, addr, exploit)
+    app.vulns[wan + ":" + port] = {"addr": addr, "exploit": exploit}
+    file = openDataFile(CACHE_FOLDER, CACHE_FILE)
+    if file == null then return
+    lines = []
+    for k in app.vulns.indexes
+        v = app.vulns[k]
+        lines.push(k + char(9) + v.addr + char(9) + v.exploit)
+    end for
+    file.set_content(lines.join(char(10)))
+end function
+
+// The Leak mask, drawn very dark behind the pages
+// in MASK_PAGES; the dashboard already shows the logo. Two lines of letters make
+// one row on the screen; each letter is a color and a dot is empty.
+MASK = []
+MASK.push("........................................")
+MASK.push("...................LL...................")
+MASK.push("...................LL...................")
+MASK.push("...........Y......YYYY......Y...........")
+MASK.push("...........Y.....YYYYYY.....Y...........")
+MASK.push("....Y.....YYY....YRRRRY....YYY.....Y....")
+MASK.push("....O....OOGOO..OORRRROO..OOGOO....O....")
+MASK.push("...OOO...OOOOO.OOOOOOOOOO.OOOOO...OOO...")
+MASK.push("..RYYYRYYYRYYYRYYYRYYRYYYRYYYRYYYRYYYR..")
+MASK.push("..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..")
+MASK.push("....YYYYYYYRRRRRRRRSSRRRRRRRRYYYYYYY....")
+MASK.push("...DDYYYYYYYYYYRRRRSSRRRRYYYYYYYYYYDD...")
+MASK.push("...DDRRRYYYYYYYYYYRSSRYYYYYYYYYYRRRDD...")
+MASK.push("YYYDRRKKWWWWWKKRRRRSSRRRRKKWWWWWKKRRDYYY")
+MASK.push("YYYDRKWWWOOOWWWKRRRSSRRRKWWWOOOWWWKRDYYY")
+MASK.push("YYYDRKWWOKKKOWWKRRRSSRRRKWWOKKKOWWKRDYYY")
+MASK.push("RRRDRKWWOKKKOWWKRRSSSSRRKWWOKKKOWWKRDRRR")
+MASK.push("YYYDRKWWWOOOWWWKRRSSSSRRKWWWOOOWWWKRDYYY")
+MASK.push("BBBDSSKKWWWWWKKRRSSSSSSRRKKWWWWWKKSSDBBB")
+MASK.push("BBBDSSSCKKKKKCCCSKKSSKKSCCCKKKKKCSSSDBBB")
+MASK.push("...DDYYYYYYYYYYYYCCCCCCYYYYYYYYYYYYDD...")
+MASK.push("...DDCKWWWWWWWWWWWWWWWWWWWWWWWWWWKCDD...")
+MASK.push("...DDCKWWWWKWWKWWKWWWWKWWKWWKWWWWKCDD...")
+MASK.push("....DDKWWWKKKKKCSSSSSSSSCKKKKKWWWKDD....")
+MASK.push("....DDKWWWKKKKKCSSSSSSSSCKKKKKWWWKDD....")
+MASK.push("......DDWWKKKKKCSSSLLSSSCKKKKKWWDD......")
+MASK.push("......DDKKWKWKWCSSSLLSSSCWKWKWKKDD......")
+MASK.push("........DDCCCCCCSSSOOSSSCCCCCCDD........")
+MASK.push("..........DDDDDCSSSOOSSSCDDDDD..........")
+MASK.push("...............CRRRLLRRRC...............")
+MASK.push("...............CRRRLLRRRC...............")
+MASK.push("...............CRRROORRRC...............")
+MASK.push("...............CRRROORRRC...............")
+MASK.push("................CRRLLRRC................")
+MASK.push(".................CRLLRC.................")
+MASK.push("........................................")
+MASK_WIDTH = 40
+MASK_COLORS = {"R": "#e52a2b", "D": "#8e0f1a", "C": "#c81a25", "S": "#ff7a5c", "Y": "#ffcf33", "O": "#f0a020", "B": "#b8780f", "L": "#ffe57c", "W": "#ffffff", "K": "#1a0508", "G": "#22b573"}
+MASK_DARK = {"R": "#300d19", "D": "#1f0815", "C": "#2a0a17", "S": "#351d22", "Y": "#352e1a", "O": "#322516", "B": "#271d13", "L": "#353329", "W": "#353843", "K": "#080612", "G": "#092927"}
+// x, y, width, height of the dimmed mask behind the menu (not on tools)
+MASK_PAGES = {"wifi": [33, 5, 64, 26], "mail": [25, 15, 39, 16], "tools": [82, 5, 64, 26]}
+MASK_CACHE = {}
+
+// Pieces of one color: [first column, column after the last, upper, lower]
+// Scales the source mask to w columns by h rows with nearest-neighbour
+// sampling, so the same art fills a small box or a large one.
+buildMask = function(w, h)
+    result = []
+    for sr in range(0, h - 1)
+        up = MASK[floor(sr * MASK.len / h)]
+        lo = MASK[floor((sr * 2 + 1) * MASK.len / (h * 2))]
+        upper = []
+        lower = []
+        for c in range(0, w - 1)
+            sc = floor(c * MASK_WIDTH / w)
+            upper.push(up[sc])
+            lower.push(lo[sc])
+        end for
+        pieces = []
+        start = 0
+        for column in range(1, w)
+            if column < w and upper[column] == upper[start] and lower[column] == lower[start] then continue
+            if upper[start] != "." or lower[start] != "." then pieces.push([start, column, upper[start], lower[start]])
+            start = column
+        end for
+        result.push(pieces)
+    end for
+    return result
+end function
+
+// Builds and caches the mask for one page at its box size
+pageMask = function(page)
+    if not MASK_PAGES.hasIndex(page) then return []
+    if not MASK_CACHE.hasIndex(page) then
+        place = MASK_PAGES[page]
+        MASK_CACHE[page] = buildMask(place[2], place[3])
+    end if
+    return MASK_CACHE[page]
+end function
+
+maskRows = []
+maskX = 0
+maskY = null
+
+maskPieces = function(y)
+    if maskY == null or y < maskY or y >= maskY + maskRows.len then return []
+    return maskRows[y - maskY]
+end function
+
+// Tints the parts of a text that lie on the mask
+shade = function(text, x, y)
+    result = ""
+    position = 0
+    for item in maskPieces(y)
+        first = item[0] + maskX - x
+        last = item[1] + maskX - x
+        if first < position then first = position
+        if last > text.len then last = text.len
+        if last <= first then continue
+        letter = item[2]
+        if letter == "." then letter = item[3]
+        result = result + text[position:first] + "<mark=" + MASK_COLORS[letter] + "33>" + text[first:last] + "</mark>"
+        position = last
+    end for
+    return result + text[position:]
+end function
+
+// Fills an empty stretch of a row with spaces and the mask
+emptySpace = function(x, y, width)
+    result = ""
+    position = x
+    for item in maskPieces(y)
+        first = item[0] + maskX
+        last = item[1] + maskX
+        if first < position then first = position
+        if last > x + width then last = x + width
+        if last <= first then continue
+        result = result + " " * (first - position)
+        upper = item[2]
+        lower = item[3]
+        size = last - first
+        if upper == lower then
+            result = result + "<" + MASK_DARK[upper] + ">" + "█" * size
+        else if lower == "." then
+            result = result + "<" + MASK_DARK[upper] + ">" + "▀" * size
+        else if upper == "." then
+            result = result + "<" + MASK_DARK[lower] + ">" + "▄" * size
+        else
+            result = result + "<mark=" + MASK_DARK[lower] + "ff><" + MASK_DARK[upper] + ">" + "▀" * size + "</mark>"
+        end if
+        position = last
+    end for
+    return result + " " * (x + width - position)
+end function
+
+// Text pieces are collected per row and joined by drawScreen.
+// Pieces in one row must not overlap.
+put = function(x, y, text, color, background = null)
+    text = str(text)
+    size = text.len
+    if background == null then
+        text = paint(color, shade(text, x, y))
+    else
+        text = fill(background, paint(color, text))
+    end if
+    rows[y].push({"x": x, "size": size, "text": text})
+end function
+
+field = function(x, y, label, value, color)
+    put(x, y, pad(label, 13) + ": ", GRAY)
+    put(x + 15, y, value, color)
+end function
+
+// Poleng, the black and white cloth pattern of the logo. The short <#hex> tag
+// keeps a full line below the 2,048 tag characters the game allows.
+poleng = function(x, y, width, block)
+    text = ""
+    column = x
+    while column < x + width
+        size = 1
+        if column % 2 == 0 and column + 1 < x + width then size = 2
+        color = "<#f2f2f2>"
+        if (floor(column / 2) + y) % 2 then color = "<#4a4a4a>"
+        text = text + color + block * size
+        column = column + size
+    end while
+    rows[y].push({"x": x, "size": width, "text": text})
+end function
+
+box = function(x, y, width, height, title)
+    bottom = y + height - 1
+    poleng(x, y, 3, "▀")
+    put(x + 3, y, " " + title + " ", GOLD)
+    poleng(x + 5 + title.len, y, width - title.len - 5, "▀")
+    for i in range(y + 1, bottom - 1)
+        poleng(x, i, 1, "█")
+        poleng(x + width - 1, i, 1, "█")
+    end for
+    poleng(x, bottom, width, "▄")
+end function
+
+startScreen = function(height)
+    globals.rows = []
+    globals.maskY = null
+    if not compactMode and height == SCREEN_HEIGHT and MASK_PAGES.hasIndex(app.page) then
+        globals.maskX = MASK_PAGES[app.page][0]
+        globals.maskY = MASK_PAGES[app.page][1]
+        globals.maskRows = pageMask(app.page)
+    end if
+    for i in range(1, height)
+        rows.push([])
+    end for
+    last = height - 1
+    title = " LEAK " + VERSION + " "
+    poleng(0, 0, 4, "█")
+    put(4, 0, title, GOLD)
+    poleng(4 + title.len, 0, SCREEN_WIDTH - title.len - 4, "█")
+    poleng(0, 2, SCREEN_WIDTH, "█")
+    poleng(0, last, SCREEN_WIDTH, "█")
+    for i in range(1, last - 1)
+        if i == 2 or (i == last - 2 and height == SCREEN_HEIGHT) then continue
+        poleng(0, i, 2, "█")
+        poleng(SCREEN_WIDTH - 2, i, 2, "█")
+    end for
+
+    x = 3
+    if compactMode then
+        menu = [["dashboard", " F1 "], ["wifi", " F2 "], ["mail", " F3 "], ["tools", " F4 "], ["settings", " F11 "], ["quit", " Q "]]
+    else
+        menu = [["dashboard", " [F1] Dashboard "], ["wifi", " [F2] WiFi "], ["mail", " [F3] Mail "], ["tools", " [F4] Tools "], ["settings", " [F11] Settings "], ["quit", " [Q] Quit "]]
+    end if
+    for item in menu
+        if app.page == item[0] then
+            put(x, 1, item[1], WHITE, RED)
+        else if item[0] == "mail" and app.mailbox == null then
+            put(x, 1, item[1], "#4a4a4a")
+        else
+            put(x, 1, item[1], GRAY)
+        end if
+        x = x + item[1].len + 1
+    end for
+    if compactMode then
+        toggle = " F5:Wide "
+        put(SCREEN_WIDTH - 2 - toggle.len, 1, toggle, GOLD)
+    else
+        toggle = " [F5] Compact "
+        put(SCREEN_WIDTH - 4 - current_date.len - toggle.len - 2, 1, toggle, GOLD)
+        put(SCREEN_WIDTH - 4 - current_date.len, 1, current_date, GRAY)
+    end if
+end function
+
+putDivider = function()
+    for i in range(3, SCREEN_HEIGHT - 4)
+        poleng(DIVIDER, i, 2, "█")
+    end for
+end function
+
+putStatus = function()
+    y = SCREEN_HEIGHT - 2
+    poleng(0, y - 1, SCREEN_WIDTH, "█")
+    if compactMode then
+        put(4, y, pad(app.message, SCREEN_WIDTH - 8), WHITE)
+        return
+    end if
+    put(4, y, pad(app.message, 110), WHITE)
+    x = SCREEN_WIDTH - 56
+    put(x, y, "CryptoLib: ", GRAY)
+    if app.crypto == null then put(x + 11, y, "Missing", RED) else put(x + 11, y, "Loaded", GREEN)
+    put(x + 20, y, "Online: ", GRAY)
+    if host.is_network_active then put(x + 28, y, "True", GREEN) else put(x + 28, y, "False", RED)
+    put(x + 35, y, "Card: ", GRAY)
+    if app.device == null then put(x + 41, y, "None", RED) else put(x + 41, y, app.device, WHITE)
+end function
+
+lastClear = 0
+
+// The game aborts a script that clears the screen twice within 0.1 seconds
+clearScreen = function()
+    if time - lastClear < 0.15 then wait(0.15)
+    clear_screen
+    globals.lastClear = time
+end function
+
+// All lines are joined before the first one is printed, so the page appears at once
+drawScreen = function()
+    lines = []
+    for y in rows.indexes
+        pieces = rows[y]
+        pieces.sort("x")
+        line = ""
+        position = 0
+        for piece in pieces
+            line = line + emptySpace(position, y, piece.x - position) + piece.text
+            position = piece.x + piece.size
+        end for
+        lines.push(center(line))
+    end for
+    clearScreen
+    for line in lines
+        print(line)
+    end for
+end function
+
+// ---------------------------------------------------------------- F1 dashboard
+
+putComputer = function(x, y)
+    box(x, y, 62, 8, "Computer")
+    field(x + 3, y + 1, "Name", host.get_name, WHITE)
+    userColor = WHITE
+    if active_user == "root" then userColor = RED
+    field(x + 3, y + 2, "User", active_user, userColor)
+    field(x + 3, y + 3, "Home", home_dir, WHITE)
+    field(x + 3, y + 4, "Current path", current_path, WHITE)
+    field(x + 3, y + 5, "Program", program_path, WHITE)
+    field(x + 3, y + 6, "Saved WiFi", app.saved.len + " passwords", GREEN)
+end function
+
+putNetwork = function(x, y)
+    box(x, y, 62, 10, "Network")
+    online = host.is_network_active
+    if online then
+        field(x + 3, y + 1, "Status", "Online", GREEN)
+    else
+        field(x + 3, y + 1, "Status", "Offline", RED)
+    end if
+    field(x + 3, y + 2, "Connection", host.active_net_card, WHITE)
+    field(x + 3, y + 3, "Local IP", host.local_ip, BLUE)
+    field(x + 3, y + 4, "Public IP", host.public_ip, BLUE)
+    field(x + 3, y + 5, "Gateway", host.network_gateway, BLUE)
+    // The router can only be read while online
+    values = ["-", "-", "-"]
+    if online then
+        router = get_router
+        if router != null then values = [router.essid_name, router.bssid_name, router.kernel_version]
+    end if
+    field(x + 3, y + 6, "eSSID", values[0], WHITE)
+    field(x + 3, y + 7, "bSSID", values[1], WHITE)
+    field(x + 3, y + 8, "Router kernel", values[2], WHITE)
+end function
+
+putServices = function(x, y)
+    box(x, y, 62, 6, "Services on this computer")
+    ports = host.get_ports
+    if typeof(ports) != "list" or ports.len == 0 then
+        put(x + 3, y + 1, "No services running", GRAY)
+        return
+    end if
+    if ports.len > 4 then ports = ports[:4]
+    for i in ports.indexes
+        put(x + 3, y + 1 + i, pad(ports[i].port_number, 8), WHITE)
+        if ports[i].is_closed then put(x + 11, y + 1 + i, "Closed", RED) else put(x + 11, y + 1 + i, "Open", GREEN)
+        put(x + 20, y + 1 + i, ports[i].get_lan_ip, BLUE)
+    end for
+end function
+
+// Grey Hack has no script API for the fiat bank balance - only crypto wallet
+// balances (blockchain.so) are readable. The fiat balance is only seen on the
+// bank's online-banking website, so the box shows the account and says so.
+putMoney = function(x, y)
+    box(x, y, 62, 5, "Money")
+    account = user_bank_number
+    if account == null then
+        put(x + 3, y + 1, "No bank account yet", GRAY)
+        return
+    end if
+    parts = account.split("-")
+    field(x + 3, y + 1, "Account", parts[0], WHITE)
+    field(x + 3, y + 2, "Bank", account[parts[0].len + 1:], BLUE)
+    field(x + 3, y + 3, "Balance", "Open the bank website (no API)", GOLD)
+end function
+
+putLibraries = function(x, y)
+    box(x, y, 62, 8, "Libraries")
+    names = ["crypto.so", "metaxploit.so"]
+    folder = host.File("/lib")
+    if folder != null and folder.has_permission("r") then
+        for file in folder.get_files
+            if names.indexOf(file.name) == null then names.push(file.name)
+        end for
+    end if
+    if names.len > 6 then names = names[:6]
+    for i in names.indexes
+        file = host.File("/lib/" + names[i])
+        put(x + 3, y + 1 + i, pad(names[i], 22), WHITE)
+        if file == null then
+            put(x + 25, y + 1 + i, "Missing", RED)
+        else
+            put(x + 25, y + 1 + i, pad(file.owner, 14), GRAY)
+            put(x + 39, y + 1 + i, file.permissions, GRAY)
+        end if
+    end for
+end function
+
+putFiles = function(x, y)
+    box(x, y, 62, 10, "Important files")
+    config = userHome + "/Config/"
+    paths = ["/etc/passwd", "/var/system.log", "/sys/network.cfg", "/boot", "/lib", config + "Mail.txt", config + "Bank.txt", userHome + "/" + DATA_FOLDER]
+    for i in paths.indexes
+        file = host.File(paths[i])
+        color = GREEN
+        detail = "Not found"
+        if file == null then
+            color = GRAY
+        else
+            detail = file.permissions
+            if not file.has_permission("r") then color = RED
+        end if
+        put(x + 3, y + 1 + i, "● ", color)
+        put(x + 5, y + 1 + i, pad(paths[i], 34), WHITE)
+        put(x + 39, y + 1 + i, detail, GRAY)
+    end for
+end function
+
+putProcesses = function(x, y)
+    box(x, y, 62, 11, "Processes")
+    lines = host.show_procs.split(char(10))
+    for i in range(0, 8)
+        if i >= lines.len then break
+        parts = lines[i].split(" ")
+        if parts.len < 5 then continue
+        color = WHITE
+        if i == 0 then color = GRAY
+        put(x + 3, y + 1 + i, pad(parts[0], 16) + pad(parts[1], 8) + pad(parts[2], 8) + pad(parts[3], 8) + pad(parts[4], 14), color)
+    end for
+end function
+
+dashboardPage = function()
+    putComputer(3, 3)
+    putNetwork(3, 11)
+    putMoney(3, 21)
+    putServices(3, 26)
+    putLibraries(66, 3)
+    putFiles(66, 11)
+    putProcesses(66, 21)
+    putDivider
+    for i in logo.indexes
+        rows[5 + i].push({"x": 135, "size": 48, "text": logo[i]})
+    end for
+end function
+
+// ---------------------------------------------------------------- F2 wifi
+
+MAX_NETWORKS = 26
+
+// The bSSID of the wifi network in use, or null
+connectedWifi = function()
+    if not host.is_network_active or host.active_net_card != "WIFI" then return null
+    router = get_router
+    if router == null then return null
+    return router.bssid_name
+end function
+
+refreshWifi = function()
+    app.connected = connectedWifi
+    app.selected = 0
+    app.networks = []
+    app.saved = loadWifi
+    if app.device == null then
+        app.message = "No wifi card found"
+    else if host.active_net_card != "WIFI" then
+        // Listing networks over a cable connection would abort the script
+        app.message = "The active network card is not a wifi card"
+    else
+        app.networks = scanWifi(app.device)
+        if app.networks.len > MAX_NETWORKS then app.networks = app.networks[:MAX_NETWORKS]
+        app.message = app.networks.len + " wifi networks found"
+    end if
+    app.wifiMessage = app.message
+end function
+
+quickAcks = function(network)
+    return ceil(300000 / (network.power + 15))
+end function
+
+wifiPage = function()
+    box(3, 3, 125, 29, "Networks")
+    header = "    " + pad("Signal", 16) + pad("eSSID", 30) + pad("bSSID", 24) + pad("Password", 30) + "Status"
+    put(4, 4, pad(header, 123), WHITE, GOLD)
+    for i in app.networks.indexes
+        network = app.networks[i]
+        y = 5 + i
+        connected = network.bssid == app.connected
+        textColor = WHITE
+        idColor = GRAY
+        background = null
+        status = ""
+        marker = "  "
+        if connected then
+            textColor = GREEN
+            idColor = GREEN
+            background = GREEN
+            status = "● Connected"
+        end if
+        if i == app.selected then
+            background = RED
+            marker = " ►"
+        end if
+        password = "-"
+        color = GRAY
+        if app.saved.hasIndex(network.bssid) then
+            password = app.saved[network.bssid].password
+            color = GOLD
+        end if
+        if connected then color = GREEN
+        put(4, y, marker + "  ", GOLD, background)
+        put(8, y, pad(network.power + "%", 6), textColor, background)
+        bars = signalBars(network.power)
+        if background != null then bars = fill(background, bars)
+        rows[y].push({"x": 14, "size": 4, "text": bars})
+        put(18, y, "      " + pad(network.essid, 30), textColor, background)
+        put(54, y, pad(network.bssid, 24), idColor, background)
+        put(78, y, pad(password, 30), color, background)
+        put(108, y, pad(status, 19), GREEN, background)
+    end for
+    putDivider
+
+    box(133, 3, 52, 10, "Selected")
+    if app.networks.len > 0 then
+        network = app.networks[app.selected]
+        acks = quickAcks(network)
+        field(136, 4, "eSSID", network.essid, WHITE)
+        field(136, 5, "bSSID", network.bssid, WHITE)
+        field(136, 6, "Signal", network.power + "%", WHITE)
+        field(136, 7, "ACKs needed", acks, WHITE)
+        // Measured in the game: about 1.6 ACKs per second for each percent
+        field(136, 8, "Hack time", "about " + ceil(acks / (network.power * 1.6)) + " seconds", WHITE)
+        if app.saved.hasIndex(network.bssid) then
+            field(136, 9, "Password", app.saved[network.bssid].password, GOLD)
+        else
+            field(136, 9, "Password", "Unknown", RED)
+        end if
+        if network.bssid == app.connected then
+            field(136, 10, "Status", "Connected", GREEN)
+        else
+            field(136, 10, "Status", "Not connected", GRAY)
+        end if
+    end if
+
+    box(133, 13, 52, 6, "Keys")
+    keys = [["Up/Down", "Select a network"], ["Enter", "Hack it and save the password"], ["C", "Connect with the saved password"], ["R", "Scan again"]]
+    for i in keys.indexes
+        put(136, 14 + i, pad(keys[i][0], 10), GOLD)
+        put(146, 14 + i, keys[i][1], WHITE)
+    end for
+
+    box(133, 19, 52, 13, "Saved passwords")
+    i = 0
+    for item in app.saved
+        if i == 11 then break
+        put(136, 20 + i, pad(item.value.essid, 22), WHITE)
+        put(158, 20 + i, pad(item.value.password, 24), GOLD)
+        i = i + 1
+    end for
+    if i == 0 then put(136, 20, "None yet", GRAY)
+end function
+
+// The game prints its own log during an attack, so it gets a small header
+attackScreen = function(network, acks)
+    startScreen(8)
+    field(4, 3, "Attacking", network.essid + "  " + network.bssid, WHITE)
+    field(4, 4, "Waiting for", acks + " ACKs, about " + ceil(acks / (network.power * 1.6)) + " seconds", WHITE)
+    put(4, 5, "Please wait. Closing LEAK now leaves the card in monitor mode.", GOLD)
+    drawScreen
+end function
+
+hackSelected = function()
+    if app.networks.len == 0 then return
+    if app.crypto == null then
+        app.message = "crypto.so not found in /lib, hacking is disabled"
+        return
+    end if
+    network = app.networks[app.selected]
+    result = crackWifi(app.crypto, app.device, network)
+    if result.hasIndex("error") then
+        app.message = result.error
+        return
+    end if
+    app.message = network.essid + " password is " + result.password
+    if not saveWifi(network, result.password) then app.message = app.message + " (not saved)"
+    app.saved = loadWifi
+end function
+
+connectSelected = function()
+    if app.networks.len == 0 then return
+    network = app.networks[app.selected]
+    if not app.saved.hasIndex(network.bssid) then
+        app.message = "Hack " + network.essid + " first, its password is unknown"
+        return
+    end if
+    result = host.connect_wifi(app.device, network.bssid, network.essid, app.saved[network.bssid].password)
+    if typeof(result) == "string" then
+        app.message = result
+    else
+        app.message = "Connected to " + network.essid
+        app.connected = connectedWifi
+    end if
+end function
+
+wifiKey = function(key)
+    count = app.networks.len
+    if key == "UpArrow" and count > 0 then
+        app.selected = (app.selected + count - 1) % count
+    else if key == "DownArrow" and count > 0 then
+        app.selected = (app.selected + 1) % count
+    else if key == "" then
+        hackSelected
+    else if key.lower == "c" then
+        connectSelected
+    end if
+end function
+
+// ---------------------------------------------------------------- F3 mail
+
+MAX_MAILS = 40
+MAIL_ROWS = 8
+MESSAGE_ROWS = 16
+MESSAGE_WIDTH = 78
+
+loadMailAccount = function()
+    file = openDataFile(MAIL_FOLDER, MAIL_FILE)
+    if file == null or not file.has_permission("r") then return null
+    parts = file.get_content.split(" : ")
+    if parts.len != 2 then return null
+    return {"address": parts[0], "password": parts[1]}
+end function
+
+saveMailAccount = function(address, password)
+    file = openDataFile(MAIL_FOLDER, MAIL_FILE)
+    if file != null then file.set_content(address + " : " + password)
+end function
+
+loginScreen = function(problem)
+    globals.rows = []
+    globals.maskY = null
+    if compactMode then
+        h = 10
+        for y in range(0, h)
+            rows.push([])
+            poleng(0, y, 2, "█")
+            poleng(SCREEN_WIDTH - 2, y, 2, "█")
+        end for
+        rows[0] = []
+        rows[h] = []
+        poleng(0, 0, SCREEN_WIDTH, "█")
+        poleng(0, h, SCREEN_WIDTH, "█")
+        title = "LEAK"
+        put(floor((SCREEN_WIDTH - title.len) / 2), 2, title, GOLD)
+        hint = "Enter email password, or Enter to skip"
+        put(floor((SCREEN_WIDTH - hint.len) / 2), 5, hint, WHITE)
+        if problem != "" then put(floor((SCREEN_WIDTH - problem.len) / 2), 7, problem, RED)
+        drawScreen
+        return
+    end if
+    logoX = floor((SCREEN_WIDTH - 48) / 2)
+    for y in range(0, 28)
+        rows.push([])
+        poleng(0, y, 2, "█")
+        poleng(SCREEN_WIDTH - 2, y, 2, "█")
+    end for
+    rows[0] = []
+    rows[28] = []
+    poleng(0, 0, SCREEN_WIDTH, "█")
+    poleng(0, 28, SCREEN_WIDTH, "█")
+    for i in logo.indexes
+        rows[1 + i].push({"x": logoX, "size": 48, "text": logo[i]})
+    end for
+    put(60, 26, "Enter your email password once to unlock the Mail menu, or press Enter to skip", WHITE)
+    if problem != "" then put(60, 27, problem, RED)
+    drawScreen
+end function
+
+// Full-screen compose view for a reply, drawn in the login-screen style (no mask).
+replyScreen = function(mail, subject, creds, hint)
+    globals.rows = []
+    globals.maskY = null
+    resultLabel = "Your hack result for this target"
+    emptyNote = "No saved credentials - run F4 Get Credential on this target first."
+    if mail.hasIndex("mtype") and mail.mtype != "" and mail.mtype != "Credentials" then
+        resultLabel = "Mission type: " + mail.mtype
+        emptyNote = "No reply content needed - finish the action in-game, reply only if asked."
+    end if
+    if compactMode then
+        gridH = 25
+        for y in range(0, gridH)
+            rows.push([])
+            poleng(0, y, 2, "█")
+            poleng(SCREEN_WIDTH - 2, y, 2, "█")
+        end for
+        rows[0] = []
+        rows[gridH] = []
+        poleng(0, 0, SCREEN_WIDTH, "█")
+        poleng(0, gridH, SCREEN_WIDTH, "█")
+        box(3, 2, SCREEN_WIDTH - 6, gridH - 3, "Reply via Mail app")
+        field(6, 4, "Reply to", mail.from, BLUE)
+        field(6, 5, "Subject", subject, WHITE)
+        put(6, 7, resultLabel, GOLD)
+        if creds.len == 0 then
+            put(8, 8, emptyNote, GRAY)
+        else
+            n = 0
+            for c in creds
+                if n >= 6 then break
+                put(8, 8 + n, c, GREEN)
+                n = n + 1
+            end for
+        end if
+        put(6, 15, "Original message", GRAY)
+        n = 0
+        for line in wrapText(mail.content, SCREEN_WIDTH - 12)
+            if n >= 4 then break
+            put(8, 16 + n, line, GRAY)
+            n = n + 1
+        end for
+        put(6, gridH - 3, hint, GOLD)
+        drawScreen
+        return
+    end if
+    for y in range(0, 28)
+        rows.push([])
+        poleng(0, y, 2, "█")
+        poleng(SCREEN_WIDTH - 2, y, 2, "█")
+    end for
+    rows[0] = []
+    rows[28] = []
+    poleng(0, 0, SCREEN_WIDTH, "█")
+    poleng(0, 28, SCREEN_WIDTH, "█")
+    box(16, 2, 156, 25, "Reply via Mail app")
+    field(20, 5, "Reply to", mail.from, BLUE)
+    field(20, 6, "Subject", subject, WHITE)
+    put(20, 8, resultLabel, GOLD)
+    if creds.len == 0 then
+        put(22, 9, emptyNote, GRAY)
+    else
+        n = 0
+        for c in creds
+            if n >= 6 then break
+            put(22, 9 + n, c, GREEN)
+            n = n + 1
+        end for
+    end if
+    put(20, 16, "Original message", GRAY)
+    n = 0
+    for line in mail.lines
+        if n >= 5 then break
+        put(22, 17 + n, line, GRAY)
+        n = n + 1
+    end for
+    put(20, 24, hint, GOLD)
+    drawScreen
+end function
+
+// Logs in to the mailbox. Returns null on success, or a text with the reason.
+loginMail = function(address, password)
+    result = mail_login(address, password)
+    if result == null then return "The mail login failed"
+    if typeof(result) == "string" then return result
+    app.mailbox = result
+    return null
+end function
+
+// Uses the saved password, or asks for it until it is right or skipped.
+// Mail stays locked while app.mailbox is null.
+unlockMail = function()
+    if app.mailbox != null then return
+    if user_mail_address == null then
+        app.message = "Mail is locked, this player has no email account yet"
+        return
+    end if
+    if not host.is_network_active then
+        app.message = "Mail is locked, there is no internet connection"
+        return
+    end if
+    problem = ""
+    account = loadMailAccount
+    if account != null then
+        problem = loginMail(account.address, account.password)
+        if problem == null then return
+    end if
+    while true
+        loginScreen(problem)
+        password = user_input(user_mail_address + ": ", true)
+        // The Enter of the password must not count as a key on the next page
+        globals.lastKey = ""
+        globals.lastKeyTime = time
+        if password == "" then
+            app.message = "Mail is locked, press F3 to enter your email password"
+            return
+        end if
+        problem = loginMail(user_mail_address, password)
+        if problem == null then
+            saveMailAccount(user_mail_address, password)
+            return
+        end if
+    end while
+end function
+
+// The game wants 2 seconds between two requests to the mailbox
+MAIL_FLAGS_FILE = "flags.txt"
+
+// Per-email flags (done, locked), kept in LeakData/mail/flags.txt and keyed by
+// the mail id, so they survive refreshes and restarts.
+loadMailFlags = function()
+    flags = {}
+    file = openDataFile(MAIL_FOLDER, MAIL_FLAGS_FILE)
+    if file == null then return flags
+    content = file.get_content
+    if content == null then return flags
+    for line in content.split(char(10))
+        // split uses a regex, so the "|" separator must be escaped
+        parts = line.split("\|")
+        if parts.len >= 3 and parts[0] != "" then flags[parts[0]] = {"done": parts[1] == "1", "locked": parts[2] == "1"}
+    end for
+    return flags
+end function
+
+saveMailFlags = function()
+    file = openDataFile(MAIL_FOLDER, MAIL_FLAGS_FILE)
+    if file == null then return
+    out = []
+    for id in app.mailFlags.indexes
+        if id == "" then continue
+        f = app.mailFlags[id]
+        done = "0"
+        if f.done then done = "1"
+        locked = "0"
+        if f.locked then locked = "1"
+        out.push(id + "|" + done + "|" + locked)
+    end for
+    file.set_content(out.join(char(10)))
+end function
+
+mailFlag = function(id)
+    if id == "" then return {"done": false, "locked": false}
+    if not app.mailFlags.hasIndex(id) then app.mailFlags[id] = {"done": false, "locked": false}
+    return app.mailFlags[id]
+end function
+
+deleteMail = function()
+    if app.mails == null or app.mails.len == 0 then return
+    mail = app.mails[app.mail]
+    if mailFlag(mail.id).locked then
+        app.message = "This email is locked. Press L to unlock before deleting."
+        return
+    end if
+    result = app.mailbox.delete(mail.id)
+    if typeof(result) == "number" and result == 1 then
+        app.mails.remove(app.mail)
+        if app.mailFlags.hasIndex(mail.id) then app.mailFlags.remove(mail.id)
+        saveMailFlags
+        if app.mail >= app.mails.len then app.mail = app.mails.len - 1
+        if app.mail < 0 then app.mail = 0
+        app.scroll = 0
+        app.message = "Email deleted. " + app.mails.len + " left."
+    else
+        app.message = "Delete failed: " + result
+    end if
+end function
+
+// Returns the saved credential lines for one target WAN, newest block first match.
+// The loot file is blocks of "WAN   date" followed by "user:password" lines.
+lootForTarget = function(wan)
+    creds = []
+    file = openDataFile(LOOT_FOLDER, LOOT_FILE)
+    if file == null then return creds
+    content = file.get_content
+    if content == null then return creds
+    capturing = false
+    for line in content.split(char(10))
+        if line == "" then continue
+        if line.indexOf("   ") != null then
+            if line.split("   ")[0] == wan then
+                capturing = true
+                creds = []
+            else
+                capturing = false
+            end if
+        else if capturing and line.indexOf(":") != null then
+            creds.push(line)
+        end if
+    end for
+    return creds
+end function
+
+// GreyScript MetaMail has no threaded "reply" (only send, which makes a new
+// email the mission system does not recognise), so this instead shows the
+// recovered credentials for the target and opens the game's own Mail app, where
+// the player types them into a real reply that completes the mission.
+MAIL_APP = "/usr/bin/Mail.exe"
+
+replyMail = function()
+    if app.mails == null or app.mails.len == 0 then return
+    mail = app.mails[app.mail]
+    // Credentials missions reply with the recovered user:password. Other missions
+    // (police record, delete file, corrupt data, ...) are finished by doing the
+    // action in-game and the client confirms on its own, but the Mail app still
+    // opens so you can reply or follow up when a client asks for one.
+    creds = lootForTarget(mail.wan)
+    replyScreen(mail, mail.subject, creds, "Press Enter to open the Mail app and reply, or any other key to cancel.")
+    // Only Enter (which readKey returns as "") continues; any other key cancels.
+    answer = readKey
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    if answer != "" then
+        app.message = mailMessage
+        return
+    end if
+    result = get_shell.launch(MAIL_APP)
+    if typeof(result) != "number" or result != 1 then
+        app.message = "Could not open the Mail app: " + result
+        return
+    end if
+    if creds.len > 0 then
+        app.message = "Mail opened - reply to " + mail.from + " with:  " + creds.join("   ")
+    else
+        app.message = "Mail opened - reply to " + mail.from
+    end if
+end function
+
+fetchMails = function()
+    result = app.mailbox.fetch
+    if typeof(result) == "string" and result.indexOf("Wait") != null then
+        wait(2.2)
+        result = app.mailbox.fetch
+    end if
+    return result
+end function
+
+// Takes a list of ids and returns a list of full messages
+readMails = function(ids)
+    result = app.mailbox.read(ids)
+    if typeof(result) == "string" and result.indexOf("Wait") != null then
+        wait(2.2)
+        result = app.mailbox.read(ids)
+    end if
+    return result
+end function
+
+removeTags = function(text)
+    return text.replace("<[^>]*>", "").replace(char(13), "").replace(char(9), " ")
+end function
+
+wrapText = function(text, width)
+    result = []
+    for line in text.split(char(10))
+        current = ""
+        for word in line.split(" ")
+            while word.len > width
+                if current != "" then result.push(current)
+                current = ""
+                result.push(word[:width])
+                word = word[width:]
+            end while
+            if current == "" then
+                current = word
+            else if current.len + 1 + word.len <= width then
+                current = current + " " + word
+            else
+                result.push(current)
+                current = word
+            end if
+        end for
+        result.push(current)
+    end for
+    return result
+end function
+
+// The public and the local address named in a message
+findAddresses = function(text)
+    found = {"wan": "", "lan": ""}
+    for item in text.matches("\d+\.\d+\.\d+\.\d+")
+        ip = item.value
+        if not is_valid_ip(ip) then continue
+        if is_lan_ip(ip) then
+            if found.lan == "" then found.lan = ip
+        else if found.wan == "" then
+            found.wan = ip
+        end if
+    end for
+    if found.wan == "" then
+        for item in text.matches("www\.[\w-]+\.\w+")
+            ip = nslookup(item.value)
+            if is_valid_ip(ip) then
+                found.wan = ip
+                break
+            end if
+        end for
+    end if
+    return found
+end function
+
+readOwner = function(ip)
+    owner = {"Domain name": "", "Administrative contact": "", "Email address": "", "Phone": ""}
+    if ip == "" then return owner
+    for line in whois(ip).split(char(10))
+        parts = line.split(": ")
+        if parts.len == 2 and owner.hasIndex(parts[0]) then owner[parts[0]] = parts[1]
+    end for
+    return owner
+end function
+
+// fetch returns MailID, From and Subject lines followed by a short preview,
+// read returns the same without the MailID line and with the full message
+readMail = function(text)
+    mail = {"id": "", "from": "", "subject": "", "content": "", "router": null, "ports": []}
+    lines = text.split(char(10))
+    for i in lines.indexes
+        line = lines[i]
+        if line.indexOf("MailID: ") == 0 then mail.id = line[8:]
+        if line.indexOf("From: ") == 0 then mail.from = line[6:]
+        if line.indexOf("Subject: ") == 0 then
+            mail.subject = removeTags(line[9:])
+            mail.content = removeTags(lines[i + 1:].join(char(10))).trim
+            break
+        end if
+    end for
+    return mail
+end function
+
+mailMessage = function()
+    return "Emails: " + app.mails.len + "   Up/Down select, Left/Right scroll, C reply, D done, L lock, X delete, R refresh"
+end function
+
+// When a mission is completed the client appends a confirmation to the same
+// email thread, so a mail whose body carries that text counts as Done.
+isMissionDone = function(text)
+    if text == null then return false
+    return text.indexOf("satisfied with the job") != null or text.indexOf("income in your account") != null
+end function
+
+// Every mission email has the subject "Mission Contract", so the real job is
+// read from the body. Returns a short type label for the inbox and tools lists.
+missionType = function(text)
+    if text == null then return ""
+    t = text.lower
+    if t.indexOf("police record") != null or t.indexOf("charge of") != null or t.indexOf("criminal record") != null then return "Police record"
+    if t.indexOf("academic") != null or t.indexOf("grade") != null or t.indexOf("the subject") != null or t.indexOf("student") != null then return "Academic"
+    if t.indexOf("bank") != null or t.indexOf("transfer") != null then return "Bank record"
+    if t.indexOf("login credentials") != null or t.indexOf("credentials of") != null or t.indexOf("credentials of any user") != null then return "Credentials"
+    if t.indexOf("delete a file") != null or t.indexOf("incriminate") != null then return "Delete file"
+    if t.indexOf("get a file") != null or t.indexOf("get the file") != null or t.indexOf("download") != null then return "Get file"
+    if t.indexOf("stop working") != null or t.indexOf("corrupt") != null then return "Corrupt data"
+    if t.indexOf("sabotage") != null then return "Sabotage"
+    if t.indexOf("ransomware") != null then return "Ransomware"
+    return "Mission"
+end function
+
+// The label shown for an email: the mission type for mission contracts, or the
+// real subject for anything else (e.g. "I'm watching you").
+missionLabel = function(mail)
+    if mail.isMission and mail.mtype != "" then return mail.mtype
+    return mail.subject
+end function
+
+refreshMail = function()
+    app.mails = []
+    app.mailFlags = loadMailFlags
+    app.mail = 0
+    app.scroll = 0
+    app.message = "Reading your emails, please wait"
+    showPage
+    previews = []
+    if host.is_network_active then previews = fetchMails
+    if typeof(previews) != "list" then
+        app.message = "Mail: " + previews
+        return
+    end if
+    if previews.len > MAX_MAILS then previews = previews[:MAX_MAILS]
+    ids = []
+    for text in previews
+        app.mails.push(readMail(text))
+        ids.push(app.mails[-1].id)
+    end for
+    messages = []
+    if ids.len > 0 then messages = readMails(ids)
+    flagsChanged = false
+    for i in app.mails.indexes
+        mail = app.mails[i]
+        if typeof(messages) == "list" and i < messages.len then
+            full = readMail(messages[i])
+            if full.subject == mail.subject and full.from == mail.from then mail.content = full.content
+        end if
+        mail.lines = wrapText(mail.content, MESSAGE_WIDTH)
+        addresses = findAddresses(mail.content)
+        mail.wan = addresses.wan
+        mail.lan = addresses.lan
+        mail.owner = readOwner(mail.wan)
+        mail.isMission = mail.subject.indexOf("Mission") != null
+        mail.mtype = ""
+        if mail.isMission then mail.mtype = missionType(mail.content)
+        // Done tracks the client's confirmation: set it when the confirmation
+        // arrives, and clear a stale Done on a mission that is not yet confirmed.
+        done = isMissionDone(mail.content)
+        isMission = mail.isMission
+        if done and not mailFlag(mail.id).done then
+            mailFlag(mail.id).done = true
+            flagsChanged = true
+        else if isMission and not done and mailFlag(mail.id).done then
+            mailFlag(mail.id).done = false
+            flagsChanged = true
+        end if
+    end for
+    if flagsChanged then saveMailFlags
+    app.message = mailMessage
+end function
+
+// Router data is only read for the open email, and only once
+readRouter = function(mail)
+    if mail.router != null then return
+    mail.router = {"local_ip": "", "kernel": "", "bssid": "", "essid": "", "rules": "", "devices": []}
+    mail.devPorts = ""
+    if mail.wan == "" or not host.is_network_active then return
+    router = get_router(mail.wan)
+    if router == null then return
+    mail.router = {"local_ip": router.local_ip, "kernel": router.kernel_version, "bssid": router.bssid_name, "essid": router.essid_name, "rules": router.firewall_rules.len, "devices": router.devices_lan_ip}
+    for port in router.used_ports
+        mail.ports.push({"number": port.port_number, "info": router.port_info(port), "closed": port.is_closed, "lan": port.get_lan_ip})
+    end for
+    // All open ports on the victim machine itself (device_ports), not just the ones
+    // the router forwards - reveals services reachable only from inside the network.
+    if mail.lan != "" then
+        dp = router.device_ports(mail.lan)
+        if typeof(dp) == "list" then
+            nums = []
+            for p in dp
+                tag = p.port_number + ""
+                if p.is_closed then tag = tag + "(closed)"
+                nums.push(tag)
+            end for
+            if nums.len > 0 then mail.devPorts = nums.join(", ")
+        end if
+    end if
+end function
+
+mailPage = function()
+    box(3, 3, 182, 11, "Inbox")
+    header = "    " + pad("Subject", 44) + pad("From", 34) + pad("WAN", 17) + pad("LAN", 17) + pad("Admin", 28) + pad("Domain", 22) + "Status"
+    put(4, 4, pad(header, 180), WHITE, GOLD)
+    box(3, 14, 84, 18, "Message")
+    box(88, 14, 51, 18, "Target")
+    box(140, 14, 45, 9, "Ports")
+    box(140, 23, 45, 9, "Devices")
+    if app.mails == null or app.mails.len == 0 then return
+
+    first = 0
+    if app.mail >= MAIL_ROWS then first = app.mail - MAIL_ROWS + 1
+    for i in range(0, MAIL_ROWS - 1)
+        if first + i >= app.mails.len then break
+        item = app.mails[first + i]
+        background = null
+        marker = "    "
+        if first + i == app.mail then
+            background = RED
+            marker = " ►  "
+        end if
+        y = 5 + i
+        put(4, y, marker, GOLD, background)
+        put(8, y, pad(pad(missionLabel(item), 43), 44), WHITE, background)
+        put(52, y, pad(pad(item.from, 33), 34), GRAY, background)
+        put(86, y, pad(item.wan, 17), BLUE, background)
+        put(103, y, pad(item.lan, 17), BLUE, background)
+        put(120, y, pad(pad(item.owner["Administrative contact"], 27), 28), WHITE, background)
+        put(148, y, pad(pad(item.owner["Domain name"], 21), 22), GRAY, background)
+        flag = mailFlag(item.id)
+        if flag.locked then
+            status = "Lock"
+            scol = GOLD
+        else if flag.done then
+            status = "Done"
+            scol = GREEN
+        else
+            status = "Not done"
+            scol = RED
+        end if
+        put(170, y, pad(status, 14), scol, background)
+    end for
+
+    mail = app.mails[app.mail]
+    readRouter(mail)
+    for i in range(0, MESSAGE_ROWS - 1)
+        if app.scroll + i >= mail.lines.len then break
+        put(6, 15 + i, mail.lines[app.scroll + i], WHITE)
+    end for
+
+    details = [["From", mail.from, WHITE], ["WAN", mail.wan, BLUE], ["LAN", mail.lan, BLUE], ["Admin", mail.owner["Administrative contact"], WHITE], ["Email", mail.owner["Email address"], WHITE], ["Phone", mail.owner["Phone"], WHITE], ["Domain", mail.owner["Domain name"], WHITE], ["Router LAN", mail.router.local_ip, BLUE], ["Kernel", mail.router.kernel, WHITE], ["bSSID", mail.router.bssid, WHITE], ["eSSID", mail.router.essid, WHITE], ["Ports", mail.ports.len, WHITE], ["Dev ports", mail.devPorts, GREEN], ["Rules", mail.router.rules, WHITE], ["Devices", mail.router.devices.len, WHITE]]
+    for i in details.indexes
+        value = str(details[i][1])
+        color = details[i][2]
+        if value == "" then
+            value = "-"
+            color = GRAY
+        end if
+        if value.len > 31 then value = value[:31]
+        field(91, 15 + i, details[i][0], value, color)
+    end for
+
+    for i in range(0, 6)
+        if i >= mail.ports.len then break
+        port = mail.ports[i]
+        color = GREEN
+        if port.closed then color = RED
+        put(143, 15 + i, pad(port.number, 7), color)
+        put(150, 15 + i, pad(port.info, 19), WHITE)
+        put(169, 15 + i, pad(port.lan, 15), BLUE)
+    end for
+    if mail.ports.len == 0 then put(143, 15, "No open ports known", GRAY)
+
+    for i in range(0, 13)
+        if i >= mail.router.devices.len then break
+        put(143 + 20 * (i % 2), 24 + floor(i / 2), mail.router.devices[i], BLUE)
+    end for
+    if mail.router.devices.len == 0 then put(143, 24, "No devices known", GRAY)
+end function
+
+mailKey = function(key)
+    if app.mails == null or app.mails.len == 0 then return
+    count = app.mails.len
+    if key == "UpArrow" then
+        app.mail = (app.mail + count - 1) % count
+        app.scroll = 0
+    else if key == "DownArrow" then
+        app.mail = (app.mail + 1) % count
+        app.scroll = 0
+    else if key == "RightArrow" and app.scroll + MESSAGE_ROWS < app.mails[app.mail].lines.len then
+        app.scroll = app.scroll + MESSAGE_ROWS - 1
+    else if key == "LeftArrow" and app.scroll > 0 then
+        app.scroll = app.scroll - MESSAGE_ROWS + 1
+    else if key.lower == "l" then
+        flag = mailFlag(app.mails[app.mail].id)
+        flag.locked = not flag.locked
+        saveMailFlags
+        if flag.locked then app.message = "Email locked, it cannot be deleted" else app.message = "Email unlocked"
+    else if key.lower == "d" then
+        flag = mailFlag(app.mails[app.mail].id)
+        flag.done = not flag.done
+        saveMailFlags
+        if flag.done then app.message = "Marked Done" else app.message = "Marked Not done"
+    else if key.lower == "x" then
+        deleteMail
+    else if key.lower == "c" then
+        replyMail
+    end if
+end function
+
+openMail = function()
+    unlockMail
+    if app.mailbox == null then return
+    app.page = "mail"
+    if app.mails == null then refreshMail else app.message = mailMessage
+end function
+
+// ---------------------------------------------------------------- F4 Get Credential
+
+LOOT_FOLDER = "loot"
+LOOT_FILE = "credentials.txt"
+
+
+// The mission target is read from the chosen F3 email: whether an admin is
+// online, how many accounts exist, and which service answers. Only a quick
+// look, no weak-spot scan here, so entering the menu never freezes; the slow
+// scan runs later inside Get Credential, where a progress view is shown.
+probeTarget = function(mail, port)
+    app.probeLines = []
+    if metax == null then
+        app.probeLines.push(["metaxploit.so is not loaded", RED])
+        return
+    end if
+    app.message = "Reading " + mail.wan + " port " + port.number + ", please wait"
+    showPage
+    session = metax.net_use(mail.wan, floor(val(port.number)))
+    if session == null then
+        app.probeLines.push(["No answer on port " + port.number, RED])
+        app.message = toolsMessage
+        return
+    end if
+    if session.is_root_active_user == 1 then
+        app.probeLines.push(["Root is online now. Leave this target for later.", RED])
+    else if session.is_any_active_user == 1 then
+        app.probeLines.push(["A user is online now. Risky, consider waiting.", GOLD])
+    else
+        app.probeLines.push(["No one is online now. Lower risk.", GREEN])
+    end if
+    app.probeLines.push(["Accounts on the system: " + session.get_num_users, WHITE])
+    lib = session.dump_lib
+    if lib == null then
+        app.probeLines.push(["The service library could not be read", GRAY])
+    else
+        app.probeLines.push(["Service library: " + lib.lib_name + " " + lib.version, WHITE])
+        app.probeLines.push(["Press Enter to scan for weak spots and grab the logins", GRAY])
+    end if
+    app.message = toolsMessage
+end function
+
+// --- the attack output, shown line by line inside the right panel --------
+
+runLog = function(text, color)
+    app.runLines.push([text, color])
+end function
+
+// Replaces the last line, used to turn "Deciphering ..." into a result
+runLast = function(text, color)
+    app.runLines[app.runLines.len - 1] = [text, color]
+end function
+
+// Draws the panel once. Called only at milestones so the screen does not flicker.
+runDraw = function()
+    showPage
+end function
+
+saveLoot = function(wan, found)
+    file = openDataFile(LOOT_FOLDER, LOOT_FILE)
+    if file == null then return
+    old = file.get_content
+    if old == null then old = ""
+    block = wan + "   " + current_date + char(10) + found.join(char(10)) + char(10)
+    file.set_content(old + block)
+end function
+
+// The computer behind an overflow result (shell -> its host, computer -> itself).
+compOf = function(r)
+    if typeof(r) == "shell" then return r.host_computer
+    if typeof(r) == "computer" then return r
+    return null
+end function
+
+// Does this result meet what the caller needs?
+//   wantShell: must be a shell (not a bare computer)
+//   needWrite: a path the account must be able to write ("" to skip)
+//   needRead:  a path the account must be able to read ("" to skip)
+meetsNeed = function(r, comp, wantShell, needWrite, needRead)
+    if comp == null then return false
+    if wantShell and typeof(r) != "shell" then return false
+    if needWrite != "" then
+        wf = comp.File(needWrite)
+        if wf == null or not wf.has_permission("w") then return false
+    end if
+    if needRead != "" then
+        rf = comp.File(needRead)
+        if rf == null then return false
+        if rf.get_content == null then return false
+    end if
+    return true
+end function
+
+// Service a port runs, so we can sign in after a login reset. connect_service
+// only yields a shell for SSH (and FTP has no shell), so other ports give null.
+serviceName = function(port)
+    if port == 22 then return "ssh"
+    if port == 21 then return "ftp"
+    return ""
+end function
+
+// Accounts worth trying after a login reset. root reaches every file, so it is
+// the one that completes a get/delete regardless of who owns the file.
+injectUsers = function()
+    return ["root"]
+end function
+
+// Fallback for when no session met the need: some service exploits reset an
+// account's login instead of returning a session (overflow gives a number).
+// This sets a fresh login with such an exploit and signs in through the
+// service to reach the files. Returns a met result map, or null.
+injectLogin = function(wan, port, injectors, lib, wantShell, needWrite, needRead)
+    if injectors.len == 0 then return null
+    svc = serviceName(port)
+    if svc != "ssh" then return null
+    pw = "Leak" + floor(rnd * 900000 + 100000)
+    for ij in injectors
+        lib.overflow(ij.addr, ij.exploit, pw)
+        for u in injectUsers
+            sh = get_shell.connect_service(wan, port, u, pw, svc)
+            if sh == null or typeof(sh) != "shell" then continue
+            comp = sh.host_computer
+            if meetsNeed(sh, comp, wantShell, needWrite, needRead) then
+                return {"result": sh, "comp": comp, "cached": false, "met": true, "injected": u}
+            end if
+        end for
+    end for
+    return null
+end function
+
+// Gets a session on wan:port and returns the first result that meets the need,
+// using the vuln cache to skip the scan when it can. Returns a map
+// {result, comp, cached, met} (met=false means only a weaker session was found),
+// or null if the service gave nothing.
+breakIn = function(wan, port, wantShell, needWrite, needRead)
+    session = metax.net_use(wan, port)
+    if session == null then return null
+    lib = session.dump_lib
+    if lib == null then return null
+    ck = wan + ":" + port
+    if app.vulns.hasIndex(ck) then
+        cv = app.vulns[ck]
+        r = lib.overflow(cv.addr, cv.exploit)
+        comp = compOf(r)
+        if meetsNeed(r, comp, wantShell, needWrite, needRead) then return {"result": r, "comp": comp, "cached": true, "met": true}
+    end if
+    weak = metax.scan(lib)
+    if typeof(weak) != "list" then return null
+    fallback = null
+    injectors = []
+    for addr in weak
+        dinfo = metax.scan_address(lib, addr)
+        if dinfo == null then continue
+        for seg in dinfo.split("Unsafe check: ")[1:]
+            s = seg.indexOf("<b>")
+            e = seg.indexOf("</b>")
+            if s == null or e == null then continue
+            exploit = seg[s + 3 : e]
+            r = lib.overflow(addr, exploit)
+            // A number result means the exploit resets an account's login
+            // rather than handing back a session; keep it for the fallback.
+            if typeof(r) == "number" then
+                injectors.push({"addr": addr, "exploit": exploit})
+                continue
+            end if
+            comp = compOf(r)
+            if comp == null then continue
+            if fallback == null then fallback = {"result": r, "comp": comp, "cached": false, "met": false}
+            if meetsNeed(r, comp, wantShell, needWrite, needRead) then
+                cacheVuln(wan, port, addr, exploit)
+                return {"result": r, "comp": comp, "cached": false, "met": true}
+            end if
+        end for
+    end for
+    // No session met the need: try a login-reset exploit and sign in.
+    inj = injectLogin(wan, port, injectors, lib, wantShell, needWrite, needRead)
+    if inj != null then return inj
+    return fallback
+end function
+
+// Opens the chosen service through metaxploit, gets a shell on the target, reads
+// /etc/passwd with a file object (no terminal, so no active trace), and
+// deciphers every hash it can. Output appears in the right panel.
+getCredential = function(mail, port)
+    app.credView = "run"
+    app.runLines = []
+    runLog("GET CREDENTIAL   " + mail.wan + "   port " + port.number + "   " + port.info, GOLD)
+    runLog("Target LAN " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
+    runLog("", WHITE)
+    runLog("Opening a session on the service ...", WHITE)
+    runDraw
+    if metax == null then
+        runLog("metaxploit.so is not loaded in /lib.", RED)
+        runDraw
+        return
+    end if
+    if app.crypto == null then
+        runLog("crypto.so is not loaded, hashes cannot be deciphered.", RED)
+        runDraw
+        return
+    end if
+    session = metax.net_use(mail.wan, floor(val(port.number)))
+    if session == null then
+        runLog("No answer on port " + port.number + ".", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    who = ""
+    if session.is_root_active_user == 1 then who = "Root"
+    if who == "" and session.is_any_active_user == 1 then who = "A user"
+    if who != "" then
+        runLog(who + " is logged in right now. Attacking may start a trace.", RED)
+        runLog("Press Y to attack anyway, any other key to stop.", BLUE)
+        runDraw
+        answer = readKey
+        globals.lastKey = ""
+        globals.lastKeyTime = time
+        if answer == null or answer.lower != "y" then
+            runLast("Stopped. Come back when no one is online.", GOLD)
+            runLog("", WHITE)
+            runLog("Press any key to return.", WHITE)
+            runDraw
+            return
+        end if
+        runLast("Attacking anyway ...", GOLD)
+    else
+        runLog("No one is online. Safe to continue.", GREEN)
+    end if
+    runLog("Opening a session that can read /etc/passwd ...", WHITE)
+    runDraw
+    // breakIn tries the cached exploit first (no scan), else scans and caches the
+    // first weak spot whose account can read /etc/passwd (owner root, group staff).
+    hit = breakIn(mail.wan, floor(val(port.number)), false, "", "/etc/passwd")
+    if hit == null then
+        runLog("The service gave nothing - no session or library. Try another service.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if not hit.met then
+        runLog("Opened a session, but that account cannot read /etc/passwd.", RED)
+        runLog("No weak spot here gives a staff/root account. Try another service.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if hit.cached then runLog("Cached exploit - no scan needed.", GREEN)
+    hackedComp = hit.comp
+    content = hit.comp.File("/etc/passwd").get_content
+    runLog("Read /etc/passwd without opening a terminal.", GREEN)
+    runLog("", WHITE)
+    runDraw
+    accounts = []
+    rawLines = content.split(char(10))
+    for row in rawLines
+        if row == "" then continue
+        cut = row.split(":")
+        if cut.len >= 2 and cut[1].len >= 16 then accounts.push([cut[0], cut[1]])
+    end for
+    if accounts.len == 0 then
+        runLog("No password hashes in /etc/passwd (" + rawLines.len + " lines read).", GOLD)
+        if rawLines.len > 0 then
+            sample = rawLines[0]
+            if sample.len > 70 then sample = sample[:70]
+            runLog("First line: " + sample, GRAY)
+        end if
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    runLog(accounts.len + " accounts carry a password hash.", WHITE)
+    runLog("", WHITE)
+    runDraw
+    found = []
+    for acc in accounts
+        runLog("Deciphering  " + acc[0] + " : " + acc[1], GRAY)
+        runDraw
+        password = app.crypto.decipher(acc[1])
+        if password == null then
+            runLast(acc[0] + "  :  not in the rainbow table", GRAY)
+        else
+            runLast(acc[0] + "   ->   " + password, GREEN)
+            found.push(acc[0] + ":" + password)
+        end if
+        runDraw
+    end for
+    runLog("", WHITE)
+    if found.len == 0 then
+        runLog("No password recovered this run.", GOLD)
+    else
+        saveLoot(mail.wan, found)
+        runLog(found.len + " credential(s) saved to LeakData/loot/" + LOOT_FILE, GREEN)
+        runLog("Press C in F3 Mail to reply and mark this mission Done.", GREEN)
+    end if
+    // Recon: if the target runs SMTP, list its users (the ones with an email account
+    // are the valuable targets for credential missions).
+    smtpPort = ""
+    for pp in mail.ports
+        if pp.info != null and pp.info.lower.indexOf("smtp") != null then smtpPort = pp.number
+    end for
+    if smtpPort != "" and app.crypto != null then
+        users = app.crypto.smtp_user_list(mail.wan, floor(val(smtpPort)))
+        if typeof(users) == "list" and users.len > 0 then
+            runLog("", WHITE)
+            runLog("SMTP users (port " + smtpPort + "): " + users.join(", "), BLUE)
+        end if
+    end if
+    maybeClearLogs(hackedComp)
+    runLog("", WHITE)
+    runLog("Press any key to return.", WHITE)
+    runDraw
+end function
+
+// ---------------------------------------------------------------- Record missions
+
+// Police record, Academic and Bank record missions are finished the same way: the
+// data sits in a server database that only a GUI tool on that machine can edit
+// (PoliceRecord.exe, StudentsViewer.exe, ...). LEAK hacks a shell, opens the tool
+// for the player and shows what to change; the client confirms by email (Done).
+RECORD_TYPES = ["Police record", "Academic", "Bank record"]
+
+isRecordMission = function(mail)
+    return RECORD_TYPES.indexOf(mail.mtype) != null
+end function
+
+digitsOf = function(text)
+    out = ""
+    if text == null then return out
+    for i in range(0, text.len - 1)
+        ch = text[i]
+        if ch >= "0" and ch <= "9" then
+            out = out + ch
+        else if out != "" then
+            break
+        end if
+    end for
+    return out
+end function
+
+// The text between marker a and marker b (b searched after a), trimmed.
+between = function(text, a, b)
+    i = text.indexOf(a)
+    if i == null then return ""
+    rest = text[i + a.len:]
+    j = rest.indexOf(b)
+    if j == null then return ""
+    return rest[:j].trim
+end function
+
+victimOf = function(text)
+    i = text.indexOf("belongs to:")
+    if i == null then return ""
+    rest = text[i + 11:]
+    stop = rest.len
+    nl = rest.indexOf(char(10))
+    if nl != null and nl < stop then stop = nl
+    dot = rest.indexOf(".")
+    if dot != null and dot < stop then stop = dot
+    return rest[:stop].trim
+end function
+
+// Returns the person and the GUI steps for one record mission.
+recordPlan = function(mail)
+    t = mail.content
+    plan = {"victim": victimOf(t), "steps": []}
+    if mail.mtype == "Police record" then
+        crime = between(t, "charge of ", " in the year")
+        if crime == "" then crime = between(t, "charge of ", ".")
+        yi = t.indexOf("in the year")
+        year = ""
+        if yi != null then year = digitsOf(t[yi + 11:])
+        plan.steps = ["Search the person:  " + plan.victim, "Add the crime:  " + crime + "  (" + year + ")", "Save."]
+    else if mail.mtype == "Academic" then
+        subject = between(t, "the subject ", " to ")
+        if subject == "" then subject = between(t, "subject ", " ")
+        note = "approved / a passing grade"
+        if t.indexOf("approved") == null then note = "the grade the client asked for"
+        plan.steps = ["Find the student:  " + plan.victim, "Open the subject:  " + subject, "Set the grade to:  " + note, "Save."]
+    else if mail.mtype == "Bank record" then
+        plan.steps = ["Find the account / person:  " + plan.victim, "Make the change the client asked for", "Save."]
+    else
+        plan.steps = ["Open the record for:  " + plan.victim, "Make the change the client asked for", "Save."]
+    end if
+    return plan
+end function
+
+// The custom record tool lives in a user's home folder (standard apps are in
+// /usr/bin). Known names are tried first, then any .exe found in a home folder.
+RECORD_APPS = ["PoliceRecord.exe", "StudentsViewer.exe", "AcademicRecord.exe", "BankManager.exe", "AccountViewer.exe"]
+
+findRecordApp = function(comp)
+    homes = comp.File("/home")
+    if homes == null then return ""
+    for u in homes.get_folders
+        for name in RECORD_APPS
+            if comp.File(u.path + "/" + name) != null then return u.path + "/" + name
+        end for
+    end for
+    for u in homes.get_folders
+        files = comp.File(u.path).get_files
+        if typeof(files) != "list" then continue
+        for f in files
+            if f.name.indexOf(".exe") != null then return f.path
+        end for
+    end for
+    return ""
+end function
+
+runRecordMission = function(mail)
+    app.credView = "run"
+    app.runLines = []
+    plan = recordPlan(mail)
+    runLog(mail.mtype.upper + "   " + mail.wan, GOLD)
+    runLog("Target LAN " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
+    runLog("", WHITE)
+    runLog("Record of : " + plan.victim, WHITE)
+    runLog("", WHITE)
+    runDraw
+    if metax == null then
+        runLog("metaxploit.so is not loaded in /lib.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if mail.ports == null or mail.ports.len == 0 then
+        runLog("No open services known for this target. Open F3 Mail first.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    // The record tool keeps a live session for as long as its window is open, so an
+    // online admin will trace it. Warn before attacking.
+    who = ""
+    guard = metax.net_use(mail.wan, floor(val(mail.ports[0].number)))
+    if guard != null then
+        if guard.is_root_active_user == 1 then who = "Root/Admin"
+        if who == "" and guard.is_any_active_user == 1 then who = "A user"
+    end if
+    if who != "" then
+        runLog(who + " is online now. The record tool stays connected and WILL likely be traced.", RED)
+        runLog("Wait until no one is online. Press Y to go anyway, any other key to stop.", BLUE)
+        runDraw
+        answer = readKey
+        globals.lastKey = ""
+        globals.lastKeyTime = time
+        if answer == null or answer.lower != "y" then
+            runLog("Stopped. Come back when no one is online.", GOLD)
+            runLog("", WHITE)
+            runLog("Press any key to return.", WHITE)
+            runDraw
+            return
+        end if
+    else
+        runLog("No one is online. Lower trace risk.", GREEN)
+    end if
+    runLog("Opening a shell on the target ...", WHITE)
+    runDraw
+    sh = null
+    for p in mail.ports
+        if sh != null then break
+        runLog("Service " + p.number + " (" + p.info + ") ...", GRAY)
+        runDraw
+        hit = breakIn(mail.wan, floor(val(p.number)), true, "", "")
+        if hit != null and hit.met then
+            sh = hit.result
+            if hit.cached then runLog("Cached exploit - no scan needed.", GREEN)
+        end if
+    end for
+    if sh == null then
+        runLast("Could not open a shell on this target.", RED)
+        runLog("Every service refused a shell. Try again later.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    comp = sh.host_computer
+    runLast("Shell opened on " + comp.get_name + ".", GREEN)
+    path = findRecordApp(comp)
+    if path == "" then
+        runLog("No record tool (*.exe) found in a home folder on this machine.", RED)
+        runLog("The client hinted another computer may hold it - try another host.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    appName = path.split("/")[-1]
+    runLog("Found " + path, WHITE)
+    runLog("Launching " + appName + " ...", WHITE)
+    runDraw
+    // The game blocks launching two GUI apps within 2 seconds
+    wait(2)
+    res = sh.launch(path)
+    if typeof(res) == "number" and res == 1 then
+        runLog(appName + " opened. In its window:", GREEN)
+        n = 1
+        for step in plan.steps
+            runLog("  " + n + ") " + step, GOLD)
+            n = n + 1
+        end for
+        runLog("The client emails a confirmation when it is done.", GREEN)
+    else
+        runLog("Could not launch it (" + res + ").", RED)
+        runLog("Open a terminal to " + comp.get_name + " and run " + appName + ".", GRAY)
+    end if
+    maybeClearLogs(comp)
+    runLog("", WHITE)
+    runLog("Press any key to return.", WHITE)
+    runDraw
+end function
+
+// ---------------------------------------------------------------- Action missions
+
+// Get file / Delete file / Corrupt data are finished without any GUI: LEAK hacks a
+// shell on the victim and does the file work itself. No player step is needed when
+// the file sits on the machine we land on.
+FILES_FOLDER = "files"
+
+// Warns if someone is logged in on the target (live trace risk). Returns true to go
+// on, false if the player chose to stop.
+onlineGuard = function(mail, warning)
+    if mail.ports == null or mail.ports.len == 0 then return true
+    who = ""
+    guard = metax.net_use(mail.wan, floor(val(mail.ports[0].number)))
+    if guard != null then
+        if guard.is_root_active_user == 1 then who = "Root/Admin"
+        if who == "" and guard.is_any_active_user == 1 then who = "A user"
+    end if
+    if who == "" then
+        runLog("No one is online. Lower trace risk.", GREEN)
+        return true
+    end if
+    runLog(who + " is online now. " + warning, RED)
+    runLog("Press Y to go anyway, any other key to stop.", BLUE)
+    runDraw
+    answer = readKey
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    if answer == null or answer.lower != "y" then return false
+    return true
+end function
+
+// Tries every open service and exploit until it gets a shell. If needWrite is a
+// path, it prefers a shell whose account can write that path (root). Returns the
+// best shell found, or null.
+openTargetShell = function(mail, needWrite)
+    best = null
+    for p in mail.ports
+        runLog("Service " + p.number + " (" + p.info + ") ...", GRAY)
+        runDraw
+        hit = breakIn(mail.wan, floor(val(p.number)), true, needWrite, "")
+        if hit == null then continue
+        if hit.met then
+            if hit.cached then runLog("Cached exploit - no scan needed.", GREEN)
+            return hit.result
+        end if
+        if best == null then best = hit.result
+    end for
+    return best
+end function
+
+// Reads the file path out of a "get a file" / "delete a file" email.
+filePathOf = function(text)
+    if text == null then return ""
+    i = text.indexOf("path ")
+    if i == null then return ""
+    rest = text[i + 5:]
+    tok = ""
+    for k in range(0, rest.len - 1)
+        ch = rest[k]
+        if ch == " " or ch == char(10) or ch == char(13) then break
+        tok = tok + ch
+    end for
+    if tok.len > 0 and tok[tok.len - 1] == "." then tok = tok[:tok.len - 1]
+    return tok
+end function
+
+// Wipes the hacked machine's system log so a later log review finds no history.
+// The log is a BINARY file, so it is deleted (the system makes a fresh empty one);
+// set_content cannot touch it. Needs write on the log (root). Returns true on a hit.
+clearLogs = function(comp)
+    if comp == null then return false
+    cleared = false
+    for lp in ["/var/system.log", "/var/sys.log", "/var/logs/system.log"]
+        f = comp.File(lp)
+        if f == null then continue
+        if not f.has_permission("w") then continue
+        res = f.delete
+        if res == "" or res == null then cleared = true
+    end for
+    return cleared
+end function
+
+// Called at the end of a hack when Auto clear logs is on. It does NOT stop a live
+// trace by an online admin - it only hides the hack from a later log review.
+maybeClearLogs = function(comp)
+    if not app.autoClear then return
+    if comp == null then return
+    if clearLogs(comp) then
+        runLog("Logs cleared on " + comp.get_name + " (not safe against a live trace).", GREEN)
+    else
+        runLog("Could not clear the log here (needs root). Left as is.", GRAY)
+    end if
+end function
+
+// Same /24 network (first three octets equal).
+sameSubnet = function(a, b)
+    if a == null or b == null then return false
+    pa = a.split(".")
+    pb = b.split(".")
+    if pa.len < 3 or pb.len < 3 then return false
+    return pa[0] == pb[0] and pa[1] == pb[1] and pa[2] == pb[2]
+end function
+
+// The pivot grabber file LEAK drops on a neighbour machine, and the token it swaps
+// for the metaxploit path it copies there.
+GRABBER_FILE = "leak_grab.src"
+METAX_MARKER = "__METAXPATH__"
+
+// Pivots through a shell `sh` on a machine inside the victim's network to reach a
+// sealed-off victim (victimIP) that is not directly exploitable. It drops metaxploit
+// and the grabber on the neighbour, builds and runs it there (the grabber uses the
+// router's device_ports to find the victim's real ports), then pulls the file back.
+pivotGrab = function(sh, comp, victimIP, filePath, wantDelete)
+    src = host.File(userHome + "/" + GRABBER_FILE)
+    if src == null or src.get_content == null then
+        runLog("Pivot tool " + GRABBER_FILE + " is missing in your home folder.", RED)
+        runLog("Re-import leak_grab.src next to leak.src to enable pivoting.", GRAY)
+        return
+    end if
+    dir = ""
+    for cand in ["/home/guest", "/root", "/tmp"]
+        f = comp.File(cand)
+        if f != null and f.has_permission("w") then
+            dir = cand
+            break
+        end if
+    end for
+    if dir == "" and comp.File("/home") != null then
+        for u in comp.File("/home").get_folders
+            if u.has_permission("w") then
+                dir = u.path
+                break
+            end if
+        end for
+    end if
+    if dir == "" then
+        runLog("No writable folder on " + comp.get_name + " - cannot drop the pivot tool.", RED)
+        return
+    end if
+    runLog("Pivoting through " + comp.get_name + " (" + comp.local_ip + ") ...", WHITE)
+    runDraw
+    me = get_shell
+    me.scp("/lib/metaxploit.so", dir, sh)
+    gsrc = src.get_content.replace(METAX_MARKER, dir + "/metaxploit.so")
+    comp.touch(dir, GRABBER_FILE)
+    gf = comp.File(dir + "/" + GRABBER_FILE)
+    if gf == null then
+        runLog("Could not write the pivot tool to " + dir + ".", RED)
+        return
+    end if
+    gf.set_content(gsrc)
+    berr = sh.build(dir + "/" + GRABBER_FILE, dir)
+    if comp.File(dir + "/leak_grab") == null then
+        runLog("Could not build the pivot tool (" + berr + ").", RED)
+        return
+    end if
+    mode = "get"
+    if wantDelete then mode = "del"
+    runLog("Scanning " + victimIP + " from the inside (device_ports) and attacking ...", WHITE)
+    runDraw
+    sh.launch(dir + "/leak_grab", victimIP + " " + filePath + " " + dir + " " + mode)
+    statusPath = dir + "/leak_status.txt"
+    final = ""
+    for i in range(0, 40)
+        wait(2)
+        sfx = comp.File(statusPath)
+        if sfx == null then continue
+        content = sfx.get_content
+        if content == null then continue
+        if content.indexOf("DONE") != null or content.indexOf("FAIL") != null or content.indexOf("SEALED") != null then
+            final = content
+            break
+        end if
+    end for
+    sfx = comp.File(statusPath)
+    if sfx != null and sfx.get_content != null then final = sfx.get_content
+    if final.indexOf("SEALED") != null then
+        runLog(victimIP + " is sealed - it has no open port at all. It cannot be", GOLD)
+        runLog("exploited; you need the user's SSH login (from another hack) instead.", GRAY)
+    else if final.indexOf("DELETED") != null then
+        runLog("Deleted " + filePath + " on " + victimIP + " through the pivot.", GREEN)
+        runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
+    else if final.indexOf("GOT ") != null then
+        name = filePath.split("/")[-1]
+        dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
+        res = sh.scp(dir + "/" + name, dst, me)
+        local = host.File(dst + "/" + name)
+        if local != null then
+            runLog("Got the file through the pivot -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
+            runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
+        else
+            runLog("Grabbed it to the pivot but could not pull it here (" + res + ").", RED)
+        end if
+    else
+        short = final
+        if short.len > 70 then short = short[:70]
+        runLog("Pivot could not finish: " + short, RED)
+    end if
+    maybeClearLogs(comp)
+end function
+
+runGetFile = function(mail)
+    app.credView = "run"
+    app.runLines = []
+    wantDelete = mail.mtype == "Delete file"
+    path = filePathOf(mail.content)
+    head = "GET FILE"
+    if wantDelete then head = "DELETE FILE"
+    runLog(head + "   " + mail.wan, GOLD)
+    runLog("File : " + path, WHITE)
+    runLog("On LAN : " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
+    runLog("", WHITE)
+    runDraw
+    if path == "" then
+        runLog("Could not read the file path from the email.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if metax == null then
+        runLog("metaxploit.so is not loaded in /lib.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if mail.ports == null or mail.ports.len == 0 then
+        runLog("No open services known for this target. Open F3 Mail first.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    // Pick which machine to hack: the file's machine itself if the router forwards
+    // to it, otherwise a neighbour in the same /24 so the pivot can reach it.
+    targetPort = null
+    for p in mail.ports
+        if p.lan == mail.lan then
+            targetPort = p
+            break
+        end if
+    end for
+    isPivot = targetPort == null
+    if isPivot then
+        for p in mail.ports
+            if sameSubnet(p.lan, mail.lan) then
+                targetPort = p
+                break
+            end if
+        end for
+    end if
+    if targetPort == null then
+        runLog("None of the open services lead to " + mail.lan + "'s network.", RED)
+        runLog("LEAK cannot reach that machine from here - you need its SSH login.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if isPivot then
+        runLog(mail.lan + " is not directly forwarded. LEAK will hack a neighbour and", GOLD)
+        runLog("pivot into it. A sealed machine (no open port) cannot be reached, and", WHITE)
+        runLog("every try can be traced. Press Y to go on, any other key to stop.", BLUE)
+        runDraw
+        answer = readKey
+        globals.lastKey = ""
+        globals.lastKeyTime = time
+        if answer == null or answer.lower != "y" then
+            runLog("Stopped. No session was opened.", GOLD)
+            runLog("", WHITE)
+            runLog("Press any key to return.", WHITE)
+            runDraw
+            return
+        end if
+    end if
+    if not onlineGuard(mail, "Reading the file opens a session that can be traced.") then
+        runLog("Stopped. Come back when no one is online.", GOLD)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    runLog("Opening a shell on " + targetPort.lan + " (port " + targetPort.number + ") ...", WHITE)
+    runDraw
+    needWrite = ""
+    if wantDelete and not isPivot then needWrite = path
+    hit = breakIn(mail.wan, floor(val(targetPort.number)), true, needWrite, "")
+    if hit == null or not hit.met then
+        runLast("Could not open a shell on " + targetPort.lan + ".", RED)
+        runLog("Try again later, or pick a different target.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if hit.cached then runLog("Cached exploit - no scan needed.", GREEN)
+    sh = hit.result
+    comp = sh.host_computer
+    runLast("Shell on " + comp.get_name + " (" + comp.local_ip + ").", GREEN)
+    if isPivot then
+        pivotGrab(sh, comp, mail.lan, path, wantDelete)
+    else
+        name = path.split("/")[-1]
+        if wantDelete then
+            f = comp.File(path)
+            if f == null then
+                runLog("File " + path + " is not on " + comp.get_name + ".", RED)
+            else
+                res = f.delete
+                if res == "" or res == null then
+                    runLog("Deleted " + path + " on " + comp.get_name + ".", GREEN)
+                    runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
+                else
+                    runLog("Could not delete it (" + res + ").", RED)
+                end if
+            end if
+        else
+            dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
+            runLog("Copying " + name + " to our machine ...", WHITE)
+            runDraw
+            res = sh.scp(path, dst, get_shell)
+            local = host.File(dst + "/" + name)
+            if local != null then
+                runLog("Got the file -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
+                runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
+            else
+                runLog("scp did not land the file here (" + res + ").", RED)
+                runLog("You have a shell on " + comp.get_name + "; copy " + path + " by hand.", GRAY)
+            end if
+        end if
+        maybeClearLogs(comp)
+    end if
+    runLog("", WHITE)
+    runLog("Press any key to return.", WHITE)
+    runDraw
+end function
+
+// Corrupt data / Sabotage: get root on the victim, delete the boot files and
+// reboot so it can no longer start. Destructive - asks once more before it runs.
+BOOT_FILES = ["/boot/kernel.img", "/boot/initrd.img", "/boot/System.map"]
+
+runCorrupt = function(mail)
+    app.credView = "run"
+    app.runLines = []
+    runLog("CORRUPT DATA   " + mail.wan, GOLD)
+    runLog("Victim LAN " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
+    runLog("", WHITE)
+    runLog("This DELETES the boot files and reboots the machine so it cannot start.", RED)
+    runLog("", WHITE)
+    runDraw
+    if metax == null then
+        runLog("metaxploit.so is not loaded in /lib.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if mail.ports == null or mail.ports.len == 0 then
+        runLog("No open services known for this target. Open F3 Mail first.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    if not onlineGuard(mail, "The admin will look for who did it - you can be traced.") then
+        runLog("Stopped. Come back when no one is online.", GOLD)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    runLog("Opening a root shell on the victim ...", WHITE)
+    runDraw
+    sh = openTargetShell(mail, "/boot")
+    if sh == null then
+        runLast("Could not open a shell on this target.", RED)
+        runLog("Every service refused a shell. Try again later.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    comp = sh.host_computer
+    boot = comp.File("/boot")
+    if boot == null or not boot.has_permission("w") then
+        runLast("Shell on " + comp.get_name + ", but no write on /boot (not root).", RED)
+        runLog("LEAK needs a root-level exploit here. Try another service.", GRAY)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    runLast("Root shell on " + comp.get_name + " (" + comp.local_ip + ").", GREEN)
+    runLog("", WHITE)
+    runLog("Press Y to brick it now, any other key to cancel.", BLUE)
+    runDraw
+    answer = readKey
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    if answer == null or answer.lower != "y" then
+        runLog("Cancelled. Nothing was changed.", GOLD)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    removed = 0
+    for bf in BOOT_FILES
+        file = comp.File(bf)
+        if file == null then continue
+        res = file.delete
+        if res == "" or res == null then
+            removed = removed + 1
+            runLog("Deleted " + bf, GREEN)
+        else
+            runLog("Could not delete " + bf + " (" + res + ")", RED)
+        end if
+        runDraw
+    end for
+    if removed == 0 then
+        runLog("Nothing was deleted. The machine still boots.", RED)
+        runLog("", WHITE)
+        runLog("Press any key to return.", WHITE)
+        runDraw
+        return
+    end if
+    maybeClearLogs(comp)
+    runLog("Rebooting the victim so the damage takes effect ...", WHITE)
+    runDraw
+    if comp.File("/bin/reboot") != null then sh.launch("/bin/reboot")
+    runLog("", WHITE)
+    runLog("Done. " + comp.get_name + " will fail to boot.", GREEN)
+    runLog("Press C in F3 Mail to reply when the client confirms.", GREEN)
+    runLog("", WHITE)
+    runLog("Press any key to return.", WHITE)
+    runDraw
+end function
+
+// The right panel: the open services of the chosen mail and the target data
+credMenu = function(x, y)
+    if app.mailbox == null or app.mails == null or app.mails.len == 0 then
+        put(x, y, "Open F3 Mail, pick a mission email, then come back here.", GRAY)
+        return
+    end if
+    mail = app.mails[app.mail]
+    readRouter(mail)
+    field(x, y, "Mission", missionLabel(mail), WHITE)
+    field(x, y + 1, "Target WAN", mail.wan, BLUE)
+    field(x, y + 2, "Target LAN", mail.lan, BLUE)
+    field(x, y + 3, "Admin", mail.owner["Administrative contact"], WHITE)
+    put(x, y + 5, "Open ports    Left/Right select a service, Enter to get its credentials", GOLD)
+    if mail.ports.len == 0 then put(x, y + 6, "No open ports known for this target", GRAY)
+    for i in mail.ports.indexes
+        p = mail.ports[i]
+        background = null
+        if i == app.attackPort then background = RED
+        put(x, y + 6 + i, pad(pad(p.number, 8) + pad(p.info, 26) + p.lan, 90), WHITE, background)
+    end for
+    base = y + 8 + mail.ports.len
+    put(x, base, "Target data", GOLD)
+    if app.probeLines.len == 0 then
+        put(x, base + 1, "Reading target ...", GRAY)
+    end if
+    for i in app.probeLines.indexes
+        put(x, base + 1 + i, app.probeLines[i][0], app.probeLines[i][1])
+    end for
+end function
+
+credMenuKey = function(key)
+    if app.mailbox == null or app.mails == null or app.mails.len == 0 then return
+    mail = app.mails[app.mail]
+    count = mail.ports.len
+    if count == 0 then return
+    if key == "LeftArrow" then
+        app.attackPort = (app.attackPort + count - 1) % count
+        probeTarget(mail, mail.ports[app.attackPort])
+    else if key == "RightArrow" then
+        app.attackPort = (app.attackPort + 1) % count
+        probeTarget(mail, mail.ports[app.attackPort])
+    else if key == "" then
+        if app.attackPort >= count then app.attackPort = 0
+        getCredential(mail, mail.ports[app.attackPort])
+    end if
+end function
+
+// Shows the running attack line by line, right where the menu was. Long lines
+// are clipped to w and only the last maxRows lines are shown, so the panel
+// fits a narrow or short compact box as well as the wide one.
+credRun = function(x, y, w, maxRows)
+    if app.runLines.len == 0 then return
+    start = 0
+    if app.runLines.len > maxRows then start = app.runLines.len - maxRows
+    row = 0
+    for i in range(start, app.runLines.len - 1)
+        item = app.runLines[i]
+        text = item[0]
+        if text.len > w then text = text[:w]
+        put(x, y + row, text, item[1])
+        row = row + 1
+    end for
+end function
+
+// Missions shown in Tools: unlocked emails only (locked ones are hidden here).
+toolsMails = function()
+    out = []
+    if app.mails == null then return out
+    for i in app.mails.indexes
+        if not mailFlag(app.mails[i].id).locked then out.push(i)
+    end for
+    return out
+end function
+
+toolsPage = function()
+    box(3, 3, 40, 11, "Tools")
+    put(4, 5, pad(" [1] Get Credential", 36), WHITE, RED)
+    put(4, 6, pad(" [2] Change Record", 36), GOLD)
+    put(4, 7, pad(" [3] Get / Delete File", 36), BLUE)
+    put(4, 8, pad(" [4] Corrupt / Sabotage", 36), RED)
+    put(4, 10, "Up/Down to pick a mail", GRAY)
+
+    box(3, 14, 40, 18, "Missions")
+    if app.mails == null or app.mails.len == 0 then
+        put(4, 16, "Open F3 Mail first", GRAY)
+    else
+        idxs = toolsMails
+        if idxs.len == 0 then
+            put(4, 16, "All emails are locked", GRAY)
+        else
+            maxRows = 6
+            pos = idxs.indexOf(app.mail)
+            if pos == null then pos = 0
+            first = 0
+            if pos >= maxRows then first = pos - maxRows + 1
+            for i in range(0, maxRows - 1)
+                if first + i >= idxs.len then break
+                idx = idxs[first + i]
+                line = 16 + i * 2
+                background = null
+                if idx == app.mail then background = RED
+                mark = " "
+                if mailFlag(app.mails[idx].id).done then mark = "*"
+                label = missionLabel(app.mails[idx])
+                if label.len > 30 then label = label[:30]
+                put(4, line, pad(" " + mark + " " + label, 36), WHITE, background)
+            end for
+            put(4, 30, "* = done", GRAY)
+        end if
+    end if
+
+    box(44, 3, 141, 29, "Get Credential")
+    if app.credView == "run" then
+        credRun(46, 5, 137, 26)
+    else
+        credMenu(46, 5)
+    end if
+end function
+
+toolsMessage = function()
+    if app.credView == "run" then return "Working, please wait ..."
+    return "Up/Down mail  Left/Right service  Enter=Credential  2=Record  3=File  4=Corrupt"
+end function
+
+openTools = function()
+    app.page = "tools"
+    app.credView = "menu"
+    app.attackPort = 0
+    app.probeLines = []
+    app.message = toolsMessage
+    if app.mailbox != null and app.mails != null and app.mails.len > 0 then
+        idxs = toolsMails
+        if idxs.len > 0 and idxs.indexOf(app.mail) == null then app.mail = idxs[0]
+        if idxs.len > 0 then
+            mail = app.mails[app.mail]
+            readRouter(mail)
+            if mail.ports.len > 0 then probeTarget(mail, mail.ports[0])
+        end if
+    end if
+end function
+
+toolsKey = function(key)
+    if app.credView == "run" then
+        app.credView = "menu"
+        app.message = toolsMessage
+        return
+    end if
+    if app.mailbox == null or app.mails == null or app.mails.len == 0 then return
+    if key == "UpArrow" or key == "DownArrow" then
+        idxs = toolsMails
+        if idxs.len == 0 then return
+        pos = idxs.indexOf(app.mail)
+        if pos == null then pos = 0
+        if key == "UpArrow" then pos = (pos + idxs.len - 1) % idxs.len
+        if key == "DownArrow" then pos = (pos + 1) % idxs.len
+        app.mail = idxs[pos]
+        app.attackPort = 0
+        m = app.mails[app.mail]
+        readRouter(m)
+        app.probeLines = []
+        if m.ports.len > 0 then probeTarget(m, m.ports[0])
+        return
+    end if
+    if key == "2" then
+        m = app.mails[app.mail]
+        if isRecordMission(m) then
+            runRecordMission(m)
+        else
+            app.message = "[2] Change Record works only on a Police record / Academic / Bank record mission"
+        end if
+        return
+    end if
+    if key == "3" then
+        m = app.mails[app.mail]
+        if m.mtype == "Get file" or m.mtype == "Delete file" then
+            runGetFile(m)
+        else
+            app.message = "[3] File works only on a Get file / Delete file mission"
+        end if
+        return
+    end if
+    if key == "4" then
+        m = app.mails[app.mail]
+        if m.mtype == "Corrupt data" or m.mtype == "Sabotage" then
+            runCorrupt(m)
+        else
+            app.message = "[4] Corrupt works only on a Corrupt data / Sabotage mission"
+        end if
+        return
+    end if
+    credMenuKey(key)
+end function
+
+// ---------------------------------------------------------------- compact
+
+// One ~84-wide column used when the terminal is snapped. Each page keeps only
+// the essentials so no line overflows the narrow window.
+
+compactDashboard = function()
+    box(3, 3, 78, 7, "Computer")
+    field(6, 4, "Name", host.get_name, WHITE)
+    userColor = WHITE
+    if active_user == "root" then userColor = RED
+    field(6, 5, "User", active_user, userColor)
+    field(6, 6, "Home", home_dir, WHITE)
+    field(6, 7, "Saved WiFi", app.saved.len + " passwords", GREEN)
+
+    box(3, 10, 78, 8, "Network")
+    online = host.is_network_active
+    if online then
+        field(6, 11, "Status", "Online", GREEN)
+    else
+        field(6, 11, "Status", "Offline", RED)
+    end if
+    dev = app.device
+    if dev == null then dev = "None"
+    field(6, 12, "WiFi card", dev, WHITE)
+    field(6, 13, "Local IP", host.local_ip, BLUE)
+    field(6, 14, "Public IP", host.public_ip, BLUE)
+    field(6, 15, "Gateway", host.network_gateway, BLUE)
+
+    box(3, 18, 78, 7, "Tools ready")
+    if app.crypto == null then
+        field(6, 19, "crypto.so", "Missing", RED)
+    else
+        field(6, 19, "crypto.so", "Loaded", GREEN)
+    end if
+    if metax == null then
+        field(6, 20, "metaxploit", "Missing", RED)
+    else
+        field(6, 20, "metaxploit", "Loaded", GREEN)
+    end if
+    if app.mailbox == null then
+        field(6, 21, "Mail", "Locked - press F3 to unlock", GOLD)
+    else
+        count = 0
+        if app.mails != null then count = app.mails.len
+        field(6, 21, "Mail", count + " emails", GREEN)
+    end if
+end function
+
+compactWifi = function()
+    listH = SCREEN_HEIGHT - 6
+    box(3, 3, 78, listH, "Networks")
+    header = "    " + pad("Pwr", 5) + pad("eSSID", 28) + pad("Password", 24) + "St"
+    put(4, 4, pad(header, 76), WHITE, GOLD)
+    if app.networks.len == 0 then
+        put(6, 6, app.wifiMessage, GRAY)
+        return
+    end if
+    visible = SCREEN_HEIGHT - 11
+    first = 0
+    if app.selected >= visible then first = app.selected - visible + 1
+    for i in range(0, visible - 1)
+        idx = first + i
+        if idx >= app.networks.len then break
+        network = app.networks[idx]
+        y = 5 + i
+        connected = network.bssid == app.connected
+        background = null
+        marker = "  "
+        textColor = WHITE
+        if connected then
+            textColor = GREEN
+            background = GREEN
+        end if
+        if idx == app.selected then
+            background = RED
+            marker = " ►"
+        end if
+        password = "-"
+        color = GRAY
+        if app.saved.hasIndex(network.bssid) then
+            password = app.saved[network.bssid].password
+            color = GOLD
+        end if
+        if connected then color = GREEN
+        put(4, y, marker + "  ", GOLD, background)
+        put(8, y, pad(network.power + "%", 5), textColor, background)
+        put(13, y, pad(network.essid, 28), textColor, background)
+        put(41, y, pad(password, 24), color, background)
+        st = ""
+        if connected then st = "●"
+        put(65, y, pad(st, 3), GREEN, background)
+    end for
+    put(6, SCREEN_HEIGHT - 5, "Up/Down pick  Enter hack  C connect  R rescan", GRAY)
+end function
+
+compactMail = function()
+    box(3, 3, 78, 9, "Inbox")
+    header = "  " + pad("Subject", 40) + pad("From", 22) + "Status"
+    put(4, 4, pad(header, 76), WHITE, GOLD)
+    msgTop = 13
+    box(3, msgTop, 78, SCREEN_HEIGHT - msgTop - 3, "Message")
+    if app.mails == null or app.mails.len == 0 then
+        put(6, 6, "No emails. Press R to refresh.", GRAY)
+        return
+    end if
+    visible = 6
+    first = 0
+    if app.mail >= visible then first = app.mail - visible + 1
+    for i in range(0, visible - 1)
+        idx = first + i
+        if idx >= app.mails.len then break
+        item = app.mails[idx]
+        y = 5 + i
+        background = null
+        marker = "  "
+        if idx == app.mail then
+            background = RED
+            marker = " ►"
+        end if
+        put(4, y, marker, GOLD, background)
+        put(7, y, pad(pad(missionLabel(item), 39), 40), WHITE, background)
+        put(47, y, pad(pad(item.from, 21), 22), GRAY, background)
+        flag = mailFlag(item.id)
+        if flag.locked then
+            put(69, y, pad("Lock", 9), GOLD, background)
+        else if flag.done then
+            put(69, y, pad("Done", 9), GREEN, background)
+        else
+            put(69, y, pad("Not done", 9), RED, background)
+        end if
+    end for
+    mail = app.mails[app.mail]
+    put(6, msgTop + 1, "WAN " + pad(mail.wan, 17) + " LAN " + mail.lan, BLUE)
+    lines = wrapText(mail.content, SCREEN_WIDTH - 12)
+    avail = (SCREEN_HEIGHT - 4) - (msgTop + 3)
+    for i in range(0, avail - 1)
+        if app.scroll + i >= lines.len then break
+        put(6, msgTop + 3 + i, lines[app.scroll + i], WHITE)
+    end for
+end function
+
+// A tighter Get Credential menu for the narrow Tools box
+compactCredMenu = function(x, y, w)
+    if app.mailbox == null or app.mails == null or app.mails.len == 0 then
+        put(x, y, "Open F3 Mail, pick a mission, then come back.", GRAY)
+        return
+    end if
+    mail = app.mails[app.mail]
+    readRouter(mail)
+    field(x, y, "WAN", mail.wan, BLUE)
+    field(x, y + 1, "Admin", mail.owner["Administrative contact"], WHITE)
+    put(x, y + 3, "Ports  Left/Right pick, Enter to hack", GOLD)
+    if mail.ports.len == 0 then
+        put(x, y + 4, "No open ports known", GRAY)
+        return
+    end if
+    for i in range(0, 3)
+        if i >= mail.ports.len then break
+        p = mail.ports[i]
+        background = null
+        if i == app.attackPort then background = RED
+        put(x, y + 4 + i, pad(pad(p.number, 7) + pad(p.info, 22) + p.lan, w), WHITE, background)
+    end for
+end function
+
+compactTools = function()
+    box(3, 3, 78, 7, "Tools")
+    put(6, 4, pad("[1] Get Credential   (Enter on a service)", 74), WHITE, RED)
+    put(6, 5, pad("[2] Change Record    (press 2)", 74), GOLD)
+    put(6, 6, pad("[3] Get / Delete File (press 3)", 74), BLUE)
+    put(6, 7, pad("[4] Corrupt / Sabotage (press 4)", 74), RED)
+
+    box(3, 10, 78, 5, "Missions")
+    if app.mails == null or app.mails.len == 0 then
+        put(6, 11, "Open F3 Mail first", GRAY)
+    else
+        idxs = toolsMails
+        if idxs.len == 0 then
+            put(6, 11, "All emails are locked", GRAY)
+        else
+            maxRows = 3
+            pos = idxs.indexOf(app.mail)
+            if pos == null then pos = 0
+            first = 0
+            if pos >= maxRows then first = pos - maxRows + 1
+            for i in range(0, maxRows - 1)
+                if first + i >= idxs.len then break
+                idx = idxs[first + i]
+                y = 11 + i
+                background = null
+                if idx == app.mail then background = RED
+                mark = " "
+                if mailFlag(app.mails[idx].id).done then mark = "*"
+                label = missionLabel(app.mails[idx])
+                put(6, y, pad(" " + mark + " " + label, 74), WHITE, background)
+            end for
+        end if
+    end if
+
+    gcTop = 15
+    gcH = SCREEN_HEIGHT - gcTop - 3
+    box(3, gcTop, 78, gcH, "Get Credential")
+    if app.credView == "run" then
+        credRun(6, gcTop + 1, 74, gcH - 2)
+    else
+        compactCredMenu(6, gcTop + 1, 74)
+    end if
+end function
+
+// ---------------------------------------------------------------- settings
+
+// Works in both layouts: the box follows SCREEN_WIDTH, so it fits wide or narrow.
+settingsPage = function()
+    w = SCREEN_WIDTH - 6
+    box(3, 3, w, SCREEN_HEIGHT - 7, "Settings")
+    put(6, 5, "Layout mode", GOLD)
+    put(6, 6, "Up/Down to choose, Enter to apply.  F5 toggles instantly.", GRAY)
+    choices = [["wide", "Wide", "Full UI 188x35. Best in a maximised / fullscreen terminal."], ["compact", "Compact", "Narrow column ~84. Fits snapped windows without breaking."]]
+    for i in choices.indexes
+        c = choices[i]
+        y = 8 + i * 2
+        active = (c[0] == "compact") == compactMode
+        mark = "  "
+        if active then mark = "● "
+        background = null
+        if i == app.settingSel then background = RED
+        line = mark + pad(c[1], 10) + c[2]
+        put(6, y, pad(line, w - 4), WHITE, background)
+    end for
+    put(6, 13, "● = the layout in use now", GREEN)
+
+    put(6, 15, "Security", GOLD)
+    state = "Off"
+    if app.autoClear then state = "On"
+    box2 = "[ ]"
+    if app.autoClear then box2 = "[x]"
+    mark = "  "
+    if app.settingSel == 2 then mark = "> "
+    background = null
+    if app.settingSel == 2 then background = RED
+    line = mark + box2 + " Auto clear logs: " + state
+    if not compactMode then line = line + "   (deletes the target's /var/system.log after each hack)"
+    put(6, 17, pad(line, w - 4), WHITE, background)
+    if compactMode then
+        put(6, 19, "Hides the hack from a later log review.", GRAY)
+        put(6, 20, "Does NOT stop a live trace while an admin is online.", GRAY)
+    else
+        put(6, 19, "Clearing logs hides the hack from a later log review, but does NOT", GRAY)
+        put(6, 20, "stop a live trace by an admin who is online. Hack while no one is on.", GRAY)
+    end if
+end function
+
+settingsKey = function(key)
+    if key == "UpArrow" then
+        app.settingSel = (app.settingSel + 2) % 3
+    else if key == "DownArrow" then
+        app.settingSel = (app.settingSel + 1) % 3
+    else if key == "" or key == "LeftArrow" or key == "RightArrow" then
+        if app.settingSel == 2 then
+            app.autoClear = not app.autoClear
+            saveClearSetting
+            state = "off"
+            if app.autoClear then state = "on"
+            app.message = "Auto clear logs " + state
+        else
+            target = "wide"
+            if app.settingSel == 1 then target = "compact"
+            setMode(target)
+            saveModeSetting
+            app.message = "Layout set to " + target
+        end if
+    end if
+end function
+
+openSettings = function()
+    app.page = "settings"
+    if compactMode then app.settingSel = 1 else app.settingSel = 0
+    app.message = "Settings   Up/Down choose, Enter apply/toggle, F5 quick layout toggle"
+end function
+
+// ---------------------------------------------------------------- pages
+
+showPage = function()
+    startScreen(SCREEN_HEIGHT)
+    putStatus
+    if app.page == "settings" then
+        settingsPage
+    else if compactMode then
+        if app.page == "wifi" then
+            compactWifi
+        else if app.page == "mail" then
+            compactMail
+        else if app.page == "tools" then
+            compactTools
+        else
+            compactDashboard
+        end if
+    else
+        if app.page == "wifi" then
+            wifiPage
+        else if app.page == "mail" then
+            mailPage
+        else if app.page == "tools" then
+            toolsPage
+        else
+            dashboardPage
+        end if
+    end if
+    drawScreen
+end function
+
+// ---------------------------------------------------------------- keyboard
+
+KEY_DELAY = 0.25
+lastKey = null
+lastKeyTime = 0
+
+// A finger holds a key longer than LEAK needs to draw, so one press can be
+// read twice. The same key counts again only after a short delay. Every read adds
+// a line to the terminal, so the screen is drawn again before the next read.
+readKey = function()
+    started = time
+    while true
+        pressed = user_input("", false, true)
+        held = pressed == lastKey and (time - lastKeyTime < KEY_DELAY or time - started < 0.05)
+        if not held then break
+        drawScreen
+    end while
+    globals.lastKey = pressed
+    globals.lastKeyTime = time
+    return pressed
+end function
+
+// ---------------------------------------------------------------- main
+
+app.device = findWifiCard
+app.crypto = loadCrypto
+metax = include_lib("/lib/metaxploit.so")
+setMode(loadModeSetting)
+app.autoClear = loadClearSetting
+loadVulnCache
+refreshWifi
+unlockMail
+// "leak wifi" and "leak mail" open that page directly
+if params.len > 0 and params[0] == "wifi" then app.page = "wifi"
+if params.len > 0 and params[0] == "mail" then openMail
+if params.len > 0 and params[0] == "tools" then openTools
+
+while true
+    showPage
+    key = readKey
+    if key.lower == "q" then break
+    if key == "F1" then
+        app.page = "dashboard"
+        app.message = app.wifiMessage
+    else if key == "F2" then
+        app.page = "wifi"
+        app.message = app.wifiMessage
+    else if key == "F3" then
+        openMail
+    else if key == "F4" then
+        openTools
+    else if key == "F11" then
+        openSettings
+    else if key == "F5" then
+        if compactMode then setMode("wide") else setMode("compact")
+        saveModeSetting
+        app.message = "Layout: " + app.mode
+    else if app.page == "settings" then
+        settingsKey(key)
+    else if app.page == "mail" then
+        if key.lower == "r" then refreshMail else mailKey(key)
+    else if app.page == "tools" then
+        toolsKey(key)
+    else if key.lower == "r" then
+        refreshWifi
+    else if app.page == "wifi" then
+        wifiKey(key)
+    end if
+end while
+clearScreen
