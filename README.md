@@ -1,10 +1,12 @@
 # LEAK — Terminal Hacking Toolkit untuk Grey Hack
 
+![LEAK](leak-banner.jpg)
+
 > **Khusus untuk game [Grey Hack](https://greyhackgame.com/).** Semua fungsi berjalan di dunia dalam game. Bukan alat untuk dunia nyata.
 
 **LEAK** adalah tool hacking berbasis terminal full-screen yang ditulis dalam **GreyScript**, dengan tema topeng **Leak** Bali (hitam · emas · merah) dan navigasi berbasis tombol F. Tool ini menyatukan recon, eksploitasi, dan penyelesaian misi ke dalam satu antarmuka.
 
-![Tools](preview-tools.png)
+![LEAK — layar login](preview-login.png)
 
 ---
 
