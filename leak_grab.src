@@ -33,6 +33,7 @@ shellOn = function(ip, port)
     if lib == null then return null
     weak = metax.scan(lib)
     if typeof(weak) != "list" then return null
+    injectors = []
     for addr in weak
         dinfo = metax.scan_address(lib, addr)
         if dinfo == null then continue
@@ -40,10 +41,25 @@ shellOn = function(ip, port)
             a = seg.indexOf("<b>")
             b = seg.indexOf("</b>")
             if a == null or b == null then continue
-            r = lib.overflow(addr, seg[a + 3 : b])
+            exp = seg[a + 3 : b]
+            r = lib.overflow(addr, exp)
+            // a number means the exploit resets a login; keep it for the fallback
+            if typeof(r) == "number" then
+                injectors.push({"addr": addr, "exploit": exp})
+                continue
+            end if
             if typeof(r) == "shell" and r.host_computer != null then return r
         end for
     end for
+    // fallback: reset root's login and sign in over ssh
+    if injectors.len > 0 and port == 22 then
+        pw = "Leak" + floor(rnd * 900000 + 100000)
+        for ij in injectors
+            lib.overflow(ij.addr, ij.exploit, pw)
+            rshell = me.connect_service(ip, port, "root", pw, "ssh")
+            if typeof(rshell) == "shell" then return rshell
+        end for
+    end if
     return null
 end function
 

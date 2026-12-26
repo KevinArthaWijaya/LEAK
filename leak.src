@@ -1,6 +1,6 @@
 // LEAK - Grey Hack
 
-VERSION = "1.13.0"
+VERSION = "1.14.0"
 
 // Pixel art: each character holds two pixels. The text color paints the upper
 // one and <mark> the lower one. One string per line, as the game requires.
@@ -1740,6 +1740,7 @@ end function
 // deciphers every hash it can. Output appears in the right panel.
 getCredential = function(mail, port)
     app.credView = "run"
+    app.runTitle = "Get Credential"
     app.runLines = []
     runLog("GET CREDENTIAL   " + mail.wan + "   port " + port.number + "   " + port.info, GOLD)
     runLog("Target LAN " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
@@ -1970,6 +1971,7 @@ end function
 
 runRecordMission = function(mail)
     app.credView = "run"
+    app.runTitle = "Change Record"
     app.runLines = []
     plan = recordPlan(mail)
     runLog(mail.mtype.upper + "   " + mail.wan, GOLD)
@@ -2171,8 +2173,8 @@ end function
 // Same /24 network (first three octets equal).
 sameSubnet = function(a, b)
     if a == null or b == null then return false
-    pa = a.split(".")
-    pb = b.split(".")
+    pa = a.split("\.")
+    pb = b.split("\.")
     if pa.len < 3 or pb.len < 3 then return false
     return pa[0] == pb[0] and pa[1] == pb[1] and pa[2] == pb[2]
 end function
@@ -2181,6 +2183,92 @@ end function
 // for the metaxploit path it copies there.
 GRABBER_FILE = "leak_grab.src"
 METAX_MARKER = "__METAXPATH__"
+
+// Asks for an SSH login to try by hand when every automatic attempt failed. The
+// password usually comes from the mission email or another hack. Returns
+// [user, password], or null if the user skips.
+askSshLogin = function()
+    runLog("", WHITE)
+    runLog("All automatic attempts failed. Try a manual SSH login?", GOLD)
+    runLog("The mission email or another hack may give the user's password.", GRAY)
+    runLog("Press Y to enter it, any other key to skip.", BLUE)
+    runDraw
+    ans = readKey
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    if ans == null or ans.lower != "y" then return null
+    user = user_input("SSH user: ")
+    pass = user_input("SSH password: ", true)
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    if user == "" then return null
+    return [user, pass]
+end function
+
+// Get or delete `path` using a shell that sits on the target machine itself.
+directFileOp = function(sh, comp, path, wantDelete)
+    name = path.split("/")[-1]
+    if wantDelete then
+        f = comp.File(path)
+        if f == null then
+            runLog("File " + path + " is not on " + comp.get_name + ".", RED)
+        else
+            res = f.delete
+            if res == "" or res == null then
+                runLog("Deleted " + path + " on " + comp.get_name + ".", GREEN)
+                runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
+            else
+                runLog("Could not delete it (" + res + ").", RED)
+            end if
+        end if
+    else
+        dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
+        runLog("Copying " + name + " to our machine ...", WHITE)
+        runDraw
+        res = sh.scp(path, dst, get_shell)
+        local = host.File(dst + "/" + name)
+        if local != null then
+            runLog("Got the file -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
+            runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
+        else
+            runLog("scp did not land the file here (" + res + ").", RED)
+            runLog("You have a shell on " + comp.get_name + "; copy " + path + " by hand.", GRAY)
+        end if
+    end if
+    maybeClearLogs(comp)
+end function
+
+// Get or delete `path` on a pivoted victim reached with a manual SSH login:
+// the file is pulled victim -> pivot -> us.
+pivotManualOp = function(vsh, sh, dir, path, wantDelete)
+    name = path.split("/")[-1]
+    vcomp = vsh.host_computer
+    if wantDelete then
+        f = vcomp.File(path)
+        if f == null then
+            runLog("File " + path + " is not on " + vcomp.get_name + ".", RED)
+        else
+            res = f.delete
+            if res == "" or res == null then
+                runLog("Deleted " + path + " on " + vcomp.get_name + " via SSH login.", GREEN)
+                runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
+            else
+                runLog("Could not delete it (" + res + ").", RED)
+            end if
+        end if
+    else
+        vsh.scp(path, dir, sh)
+        dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
+        r2 = sh.scp(dir + "/" + name, dst, get_shell)
+        local = host.File(dst + "/" + name)
+        if local != null then
+            runLog("Got the file via SSH login -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
+            runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
+        else
+            runLog("Grabbed to the pivot but could not pull it here (" + r2 + ").", RED)
+        end if
+    end if
+end function
 
 // Pivots through a shell `sh` on a machine inside the victim's network to reach a
 // sealed-off victim (victimIP) that is not directly exploitable. It drops metaxploit
@@ -2250,12 +2338,11 @@ pivotGrab = function(sh, comp, victimIP, filePath, wantDelete)
     end for
     sfx = comp.File(statusPath)
     if sfx != null and sfx.get_content != null then final = sfx.get_content
-    if final.indexOf("SEALED") != null then
-        runLog(victimIP + " is sealed - it has no open port at all. It cannot be", GOLD)
-        runLog("exploited; you need the user's SSH login (from another hack) instead.", GRAY)
-    else if final.indexOf("DELETED") != null then
+    ok = false
+    if final.indexOf("DELETED") != null then
         runLog("Deleted " + filePath + " on " + victimIP + " through the pivot.", GREEN)
         runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
+        ok = true
     else if final.indexOf("GOT ") != null then
         name = filePath.split("/")[-1]
         dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
@@ -2264,13 +2351,32 @@ pivotGrab = function(sh, comp, victimIP, filePath, wantDelete)
         if local != null then
             runLog("Got the file through the pivot -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
             runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
+            ok = true
         else
             runLog("Grabbed it to the pivot but could not pull it here (" + res + ").", RED)
         end if
+    else if final.indexOf("SEALED") != null then
+        runLog(victimIP + " has no port the exploits could open.", GOLD)
     else
         short = final
         if short.len > 70 then short = short[:70]
-        runLog("Pivot could not finish: " + short, RED)
+        runLog("Pivot could not exploit it: " + short, RED)
+    end if
+    // Last resort: a manual SSH login to the victim, through the pivot.
+    if not ok then
+        creds = askSshLogin
+        if creds != null then
+            runLog("Signing in to " + victimIP + " as " + creds[0] + " through the pivot ...", WHITE)
+            runDraw
+            vsh = sh.connect_service(victimIP, 22, creds[0], creds[1], "ssh")
+            if typeof(vsh) == "shell" then
+                runLog("Logged in to " + victimIP + " via SSH.", GREEN)
+                pivotManualOp(vsh, sh, dir, filePath, wantDelete)
+            else
+                runLog("SSH login failed: " + vsh, RED)
+                runLog("A machine with no open port has no SSH to accept either.", GRAY)
+            end if
+        end if
     end if
     maybeClearLogs(comp)
 end function
@@ -2281,7 +2387,11 @@ runGetFile = function(mail)
     wantDelete = mail.mtype == "Delete file"
     path = filePathOf(mail.content)
     head = "GET FILE"
-    if wantDelete then head = "DELETE FILE"
+    app.runTitle = "Get File"
+    if wantDelete then
+        head = "DELETE FILE"
+        app.runTitle = "Delete File"
+    end if
     runLog(head + "   " + mail.wan, GOLD)
     runLog("File : " + path, WHITE)
     runLog("On LAN : " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
@@ -2363,7 +2473,25 @@ runGetFile = function(mail)
     if wantDelete and not isPivot then needWrite = path
     hit = breakIn(mail.wan, floor(val(targetPort.number)), true, needWrite, "")
     if hit == null or not hit.met then
-        runLast("Could not open a shell on " + targetPort.lan + ".", RED)
+        runLast("Could not open a shell on " + targetPort.lan + " automatically.", RED)
+        if not isPivot then
+            creds = askSshLogin
+            if creds != null then
+                runLog("Signing in to " + mail.wan + ":" + targetPort.number + " as " + creds[0] + " ...", WHITE)
+                runDraw
+                msh = get_shell.connect_service(mail.wan, floor(val(targetPort.number)), creds[0], creds[1], "ssh")
+                if typeof(msh) == "shell" then
+                    mcomp = msh.host_computer
+                    runLast("Shell on " + mcomp.get_name + " via SSH login.", GREEN)
+                    directFileOp(msh, mcomp, path, wantDelete)
+                    runLog("", WHITE)
+                    runLog("Press any key to return.", WHITE)
+                    runDraw
+                    return
+                end if
+                runLog("SSH login failed: " + msh, RED)
+            end if
+        end if
         runLog("Try again later, or pick a different target.", GRAY)
         runLog("", WHITE)
         runLog("Press any key to return.", WHITE)
@@ -2377,35 +2505,7 @@ runGetFile = function(mail)
     if isPivot then
         pivotGrab(sh, comp, mail.lan, path, wantDelete)
     else
-        name = path.split("/")[-1]
-        if wantDelete then
-            f = comp.File(path)
-            if f == null then
-                runLog("File " + path + " is not on " + comp.get_name + ".", RED)
-            else
-                res = f.delete
-                if res == "" or res == null then
-                    runLog("Deleted " + path + " on " + comp.get_name + ".", GREEN)
-                    runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
-                else
-                    runLog("Could not delete it (" + res + ").", RED)
-                end if
-            end if
-        else
-            dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
-            runLog("Copying " + name + " to our machine ...", WHITE)
-            runDraw
-            res = sh.scp(path, dst, get_shell)
-            local = host.File(dst + "/" + name)
-            if local != null then
-                runLog("Got the file -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
-                runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
-            else
-                runLog("scp did not land the file here (" + res + ").", RED)
-                runLog("You have a shell on " + comp.get_name + "; copy " + path + " by hand.", GRAY)
-            end if
-        end if
-        maybeClearLogs(comp)
+        directFileOp(sh, comp, path, wantDelete)
     end if
     runLog("", WHITE)
     runLog("Press any key to return.", WHITE)
@@ -2418,6 +2518,7 @@ BOOT_FILES = ["/boot/kernel.img", "/boot/initrd.img", "/boot/System.map"]
 
 runCorrupt = function(mail)
     app.credView = "run"
+    app.runTitle = "Corrupt / Sabotage"
     app.runLines = []
     runLog("CORRUPT DATA   " + mail.wan, GOLD)
     runLog("Victim LAN " + mail.lan + "    Admin " + mail.owner["Administrative contact"], GRAY)
@@ -2624,7 +2725,9 @@ toolsPage = function()
         end if
     end if
 
-    box(44, 3, 141, 29, "Get Credential")
+    rtitle = "Get Credential"
+    if app.credView == "run" and app.hasIndex("runTitle") then rtitle = app.runTitle
+    box(44, 3, 141, 29, rtitle)
     if app.credView == "run" then
         credRun(46, 5, 137, 26)
     else
@@ -2907,7 +3010,9 @@ compactTools = function()
 
     gcTop = 15
     gcH = SCREEN_HEIGHT - gcTop - 3
-    box(3, gcTop, 78, gcH, "Get Credential")
+    gctitle = "Get Credential"
+    if app.credView == "run" and app.hasIndex("runTitle") then gctitle = app.runTitle
+    box(3, gcTop, 78, gcH, gctitle)
     if app.credView == "run" then
         credRun(6, gcTop + 1, 74, gcH - 2)
     else
