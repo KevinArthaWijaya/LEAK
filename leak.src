@@ -2312,7 +2312,7 @@ runGetFile = function(mail)
     // to it, otherwise a neighbour in the same /24 so the pivot can reach it.
     targetPort = null
     for p in mail.ports
-        if p.lan == mail.lan then
+        if p.lan == mail.lan and not p.closed then
             targetPort = p
             break
         end if
@@ -2320,7 +2320,7 @@ runGetFile = function(mail)
     isPivot = targetPort == null
     if isPivot then
         for p in mail.ports
-            if sameSubnet(p.lan, mail.lan) then
+            if sameSubnet(p.lan, mail.lan) and not p.closed then
                 targetPort = p
                 break
             end if
