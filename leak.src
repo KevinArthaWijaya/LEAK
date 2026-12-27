@@ -1,6 +1,6 @@
 // LEAK - Grey Hack
 
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 
 // Pixel art: each character holds two pixels. The text color paints the upper
 // one and <mark> the lower one. One string per line, as the game requires.
@@ -241,7 +241,7 @@ SCREEN_HEIGHT = WIDE_HEIGHT
 // Column of the vertical line between the main area and the right side (wide)
 DIVIDER = 130
 
-app = {"page": "dashboard", "message": "", "device": null, "crypto": null, "networks": [], "selected": 0, "saved": {}, "connected": null, "wifiMessage": "", "mailbox": null, "mails": null, "mail": 0, "scroll": 0, "tool": 0, "mailFlags": {}, "attackPort": 0, "probeLines": [], "credView": "menu", "runLines": [], "mode": "wide", "settingSel": 0, "autoClear": true, "vulns": {}}
+app = {"page": "dashboard", "message": "", "device": null, "crypto": null, "networks": [], "selected": 0, "saved": {}, "connected": null, "wifiMessage": "", "mailbox": null, "mails": null, "mail": 0, "scroll": 0, "tool": 0, "mailFlags": {}, "attackPort": 0, "probeLines": [], "credView": "menu", "runLines": [], "mode": "wide", "settingSel": 0, "autoClear": true, "vulns": {}, "hackSel": 0, "hackView": "menu"}
 rows = []
 
 // ---------------------------------------------------------------- mode
@@ -532,9 +532,9 @@ startScreen = function(height)
 
     x = 3
     if compactMode then
-        menu = [["dashboard", " F1 "], ["wifi", " F2 "], ["mail", " F3 "], ["tools", " F4 "], ["settings", " F11 "], ["quit", " Q "]]
+        menu = [["dashboard", " F1 "], ["wifi", " F2 "], ["mail", " F3 "], ["tools", " F4 "], ["hacks", " F5 "], ["settings", " F11 "], ["quit", " Q "]]
     else
-        menu = [["dashboard", " [F1] Dashboard "], ["wifi", " [F2] WiFi "], ["mail", " [F3] Mail "], ["tools", " [F4] Tools "], ["settings", " [F11] Settings "], ["quit", " [Q] Quit "]]
+        menu = [["dashboard", " [F1] Dashboard "], ["wifi", " [F2] WiFi "], ["mail", " [F3] Mail "], ["tools", " [F4] Tools "], ["hacks", " [F5] Hacks "], ["settings", " [F11] Settings "], ["quit", " [Q] Quit "]]
     end if
     for item in menu
         if app.page == item[0] then
@@ -547,10 +547,10 @@ startScreen = function(height)
         x = x + item[1].len + 1
     end for
     if compactMode then
-        toggle = " F5:Wide "
+        toggle = " F6:Wide "
         put(SCREEN_WIDTH - 2 - toggle.len, 1, toggle, GOLD)
     else
-        toggle = " [F5] Compact "
+        toggle = " [F6] Compact "
         put(SCREEN_WIDTH - 4 - current_date.len - toggle.len - 2, 1, toggle, GOLD)
         put(SCREEN_WIDTH - 4 - current_date.len, 1, current_date, GRAY)
     end if
@@ -2184,27 +2184,6 @@ end function
 GRABBER_FILE = "leak_grab.src"
 METAX_MARKER = "__METAXPATH__"
 
-// Asks for an SSH login to try by hand when every automatic attempt failed. The
-// password usually comes from the mission email or another hack. Returns
-// [user, password], or null if the user skips.
-askSshLogin = function()
-    runLog("", WHITE)
-    runLog("All automatic attempts failed. Try a manual SSH login?", GOLD)
-    runLog("The mission email or another hack may give the user's password.", GRAY)
-    runLog("Press Y to enter it, any other key to skip.", BLUE)
-    runDraw
-    ans = readKey
-    globals.lastKey = ""
-    globals.lastKeyTime = time
-    if ans == null or ans.lower != "y" then return null
-    user = user_input("SSH user: ")
-    pass = user_input("SSH password: ", true)
-    globals.lastKey = ""
-    globals.lastKeyTime = time
-    if user == "" then return null
-    return [user, pass]
-end function
-
 // Get or delete `path` using a shell that sits on the target machine itself.
 directFileOp = function(sh, comp, path, wantDelete)
     name = path.split("/")[-1]
@@ -2236,38 +2215,6 @@ directFileOp = function(sh, comp, path, wantDelete)
         end if
     end if
     maybeClearLogs(comp)
-end function
-
-// Get or delete `path` on a pivoted victim reached with a manual SSH login:
-// the file is pulled victim -> pivot -> us.
-pivotManualOp = function(vsh, sh, dir, path, wantDelete)
-    name = path.split("/")[-1]
-    vcomp = vsh.host_computer
-    if wantDelete then
-        f = vcomp.File(path)
-        if f == null then
-            runLog("File " + path + " is not on " + vcomp.get_name + ".", RED)
-        else
-            res = f.delete
-            if res == "" or res == null then
-                runLog("Deleted " + path + " on " + vcomp.get_name + " via SSH login.", GREEN)
-                runLog("Press C in F3 Mail to reply and mark it Done.", GREEN)
-            else
-                runLog("Could not delete it (" + res + ").", RED)
-            end if
-        end if
-    else
-        vsh.scp(path, dir, sh)
-        dst = openFolder(openFolder(userHome, DATA_FOLDER), FILES_FOLDER)
-        r2 = sh.scp(dir + "/" + name, dst, get_shell)
-        local = host.File(dst + "/" + name)
-        if local != null then
-            runLog("Got the file via SSH login -> LeakData/" + FILES_FOLDER + "/" + name + " (" + local.size + " bytes).", GREEN)
-            runLog("Press C in F3 Mail to reply and deliver it.", GREEN)
-        else
-            runLog("Grabbed to the pivot but could not pull it here (" + r2 + ").", RED)
-        end if
-    end if
 end function
 
 // Pivots through a shell `sh` on a machine inside the victim's network to reach a
@@ -2362,21 +2309,8 @@ pivotGrab = function(sh, comp, victimIP, filePath, wantDelete)
         if short.len > 70 then short = short[:70]
         runLog("Pivot could not exploit it: " + short, RED)
     end if
-    // Last resort: a manual SSH login to the victim, through the pivot.
     if not ok then
-        creds = askSshLogin
-        if creds != null then
-            runLog("Signing in to " + victimIP + " as " + creds[0] + " through the pivot ...", WHITE)
-            runDraw
-            vsh = sh.connect_service(victimIP, 22, creds[0], creds[1], "ssh")
-            if typeof(vsh) == "shell" then
-                runLog("Logged in to " + victimIP + " via SSH.", GREEN)
-                pivotManualOp(vsh, sh, dir, filePath, wantDelete)
-            else
-                runLog("SSH login failed: " + vsh, RED)
-                runLog("A machine with no open port has no SSH to accept either.", GRAY)
-            end if
-        end if
+        runLog("If you have the user's SSH password, finish by hand in F5 Hacks.", GRAY)
     end if
     maybeClearLogs(comp)
 end function
@@ -2475,24 +2409,11 @@ runGetFile = function(mail)
     if hit == null or not hit.met then
         runLast("Could not open a shell on " + targetPort.lan + " automatically.", RED)
         if not isPivot then
-            creds = askSshLogin
-            if creds != null then
-                runLog("Signing in to " + mail.wan + ":" + targetPort.number + " as " + creds[0] + " ...", WHITE)
-                runDraw
-                msh = get_shell.connect_service(mail.wan, floor(val(targetPort.number)), creds[0], creds[1], "ssh")
-                if typeof(msh) == "shell" then
-                    mcomp = msh.host_computer
-                    runLast("Shell on " + mcomp.get_name + " via SSH login.", GREEN)
-                    directFileOp(msh, mcomp, path, wantDelete)
-                    runLog("", WHITE)
-                    runLog("Press any key to return.", WHITE)
-                    runDraw
-                    return
-                end if
-                runLog("SSH login failed: " + msh, RED)
-            end if
+            runLog("If you have the user's SSH password (from an email or another", GOLD)
+            runLog("hack), finish by hand in F5 Hacks -> SSH / FTP login, then Get file.", GRAY)
+        else
+            runLog("Try again later, or pick a different target.", GRAY)
         end if
-        runLog("Try again later, or pick a different target.", GRAY)
         runLog("", WHITE)
         runLog("Press any key to return.", WHITE)
         runDraw
@@ -3020,6 +2941,368 @@ compactTools = function()
     end if
 end function
 
+// ---------------------------------------------------------------- F5 Hacks
+
+// Manual, pick-and-run building blocks. Tools (F4) finishes a mission on its own;
+// Hacks runs one step at a time with inputs you type in. Use it to finish by hand
+// when the automatic run cannot, e.g. an SSH login with a password from an email.
+HACK_SCRIPTS = ["Port scan", "Library scan", "Get shell (exploit)", "SSH / FTP login", "Reset login + sign in", "Get file", "Delete file", "Decrypt hash", "SMTP user list"]
+HACK_HELP = ["List a machine's open ports (router device_ports, else a sweep).", "Read the service on a port: library, version and its weak spots.", "Exploit a port for a shell (every exploit, then a login reset).", "Sign in to an SSH (22) or FTP (21) port with a user and password.", "Reset an account's login through a service, then sign in over SSH.", "Download a file from a machine into LeakData/files.", "Delete a file on a machine.", "Decipher a password hash with crypto.so.", "List the SMTP user accounts on a mail port."]
+
+openHacks = function()
+    app.page = "hacks"
+    app.hackView = "menu"
+    app.runLines = []
+end function
+
+// Reads a line of input, then clears the pending key so its Enter is not reused.
+hackAsk = function(prompt, isPass)
+    if isPass == null then isPass = false
+    v = user_input(prompt, isPass)
+    globals.lastKey = ""
+    globals.lastKeyTime = time
+    return v
+end function
+
+// Opens a shell on ip:port with the full automatic chain (every exploit, then a
+// login reset). Returns a shell or null, logging what happened.
+hackShell = function(ip, port)
+    if metax == null then
+        runLog("metaxploit.so is not loaded in /lib.", RED)
+        return null
+    end if
+    runLog("Attacking " + ip + ":" + port + " ...", WHITE)
+    runDraw
+    hit = breakIn(ip, port, true, "", "")
+    if hit == null then
+        runLog("No session on " + ip + ":" + port + ".", RED)
+        return null
+    end if
+    if not hit.met then
+        runLog("Opened only a weaker session, not a usable shell.", RED)
+        return null
+    end if
+    return hit.result
+end function
+
+hackPortScan = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    runLog("PORT SCAN " + ip, GOLD)
+    runDraw
+    done = false
+    rt = get_router(ip)
+    if rt != null then
+        dp = rt.device_ports(ip)
+        if typeof(dp) == "list" then
+            if dp.len == 0 then
+                runLog("Router sees " + ip + " with 0 open ports.", GOLD)
+            else
+                for p in dp
+                    tag = p.port_number + ""
+                    if p.is_closed then tag = tag + " (closed)"
+                    runLog("  port " + tag, GREEN)
+                end for
+            end if
+            done = true
+        end if
+    end if
+    if not done then
+        runLog("Router could not list it; sweeping common ports ...", GRAY)
+        runDraw
+        found = 0
+        for pn in [22, 21, 25, 80, 443, 3306, 1080, 8080]
+            s = metax.net_use(ip, pn)
+            if s != null and typeof(s) != "string" then
+                runLog("  port " + pn + " open", GREEN)
+                found = found + 1
+            end if
+        end for
+        if found == 0 then runLog("No common port answered.", GOLD)
+    end if
+end function
+
+hackLibScan = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("Port: ")
+    if port == "" then return
+    pn = floor(val(port))
+    runLog("LIBRARY SCAN " + ip + ":" + port, GOLD)
+    runDraw
+    s = metax.net_use(ip, pn)
+    if s == null or typeof(s) == "string" then
+        runLog("Could not reach the service (" + s + ").", RED)
+        return
+    end if
+    lib = s.dump_lib
+    if lib == null then
+        runLog("No library on that port.", RED)
+        return
+    end if
+    runLog(lib.lib_name + " v" + lib.version, GREEN)
+    runLog("Scanning for weak spots ...", WHITE)
+    runDraw
+    weak = metax.scan(lib)
+    if typeof(weak) != "list" then
+        runLog("Scan returned nothing.", GOLD)
+        return
+    end if
+    found = 0
+    for addr in weak
+        d = metax.scan_address(lib, addr)
+        if d == null then continue
+        for seg in d.split("Unsafe check: ")[1:]
+            a = seg.indexOf("<b>")
+            b = seg.indexOf("</b>")
+            if a == null or b == null then continue
+            runLog("  " + seg[a + 3 : b], BLUE)
+            found = found + 1
+        end for
+    end for
+    runLog(found + " exploit(s) found.", GREEN)
+end function
+
+hackGetShell = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("Port: ")
+    if port == "" then return
+    runLog("GET SHELL " + ip + ":" + port, GOLD)
+    runDraw
+    sh = hackShell(ip, floor(val(port)))
+    if sh == null then return
+    c = sh.host_computer
+    runLog("Shell on " + c.get_name + " (" + c.local_ip + ").", GREEN)
+    bf = c.File("/boot")
+    if bf != null and bf.has_permission("w") then
+        runLog("Root access (can write /boot).", GREEN)
+    else
+        runLog("Limited user shell.", GOLD)
+    end if
+end function
+
+hackLogin = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("Port (22 ssh / 21 ftp): ")
+    if port == "" then return
+    user = hackAsk("User: ")
+    if user == "" then return
+    pass = hackAsk("Password: ", true)
+    pn = floor(val(port))
+    svc = "ssh"
+    if pn == 21 then svc = "ftp"
+    runLog("LOGIN " + user + "@" + ip + ":" + port + " (" + svc + ")", GOLD)
+    runDraw
+    sh = get_shell.connect_service(ip, pn, user, pass, svc)
+    if typeof(sh) != "shell" then
+        runLog("Login failed: " + sh, RED)
+        return
+    end if
+    c = sh.host_computer
+    runLog("Shell on " + c.get_name + " (" + c.local_ip + ").", GREEN)
+    runLog("Use Get file / Delete file with these creds to act on it.", GRAY)
+end function
+
+hackResetLogin = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("Port (ssh 22): ")
+    if port == "" then return
+    pn = floor(val(port))
+    runLog("RESET LOGIN " + ip + ":" + port, GOLD)
+    runDraw
+    s = metax.net_use(ip, pn)
+    if s == null or typeof(s) == "string" then
+        runLog("Could not reach the service (" + s + ").", RED)
+        return
+    end if
+    lib = s.dump_lib
+    if lib == null then
+        runLog("No library on that port.", RED)
+        return
+    end if
+    weak = metax.scan(lib)
+    if typeof(weak) != "list" then
+        runLog("Scan returned nothing.", GOLD)
+        return
+    end if
+    injectors = []
+    for addr in weak
+        d = metax.scan_address(lib, addr)
+        if d == null then continue
+        for seg in d.split("Unsafe check: ")[1:]
+            a = seg.indexOf("<b>")
+            b = seg.indexOf("</b>")
+            if a == null or b == null then continue
+            exp = seg[a + 3 : b]
+            r = lib.overflow(addr, exp)
+            if typeof(r) == "number" then injectors.push({"addr": addr, "exploit": exp})
+        end for
+    end for
+    if injectors.len == 0 then
+        runLog("No login-reset exploit on this service.", GOLD)
+        return
+    end if
+    inj = injectLogin(ip, pn, injectors, lib, true, "", "")
+    if inj == null then
+        runLog("Reset found, but could not sign in (needs an ssh port).", RED)
+        return
+    end if
+    runLog("Signed in as " + inj.injected + " on " + inj.comp.get_name + ".", GREEN)
+end function
+
+hackFileOp = function(wantDelete)
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("Port: ")
+    if port == "" then return
+    path = hackAsk("File path: ")
+    if path == "" then return
+    user = hackAsk("SSH user (blank = exploit): ")
+    head = "GET FILE"
+    if wantDelete then head = "DELETE FILE"
+    runLog(head + " " + path + " @ " + ip + ":" + port, GOLD)
+    runDraw
+    sh = null
+    if user == "" then
+        sh = hackShell(ip, floor(val(port)))
+    else
+        pass = hackAsk("SSH password: ", true)
+        sh = get_shell.connect_service(ip, floor(val(port)), user, pass, "ssh")
+        if typeof(sh) != "shell" then
+            runLog("Login failed: " + sh, RED)
+            return
+        end if
+        runLog("Signed in as " + user + ".", GREEN)
+    end if
+    if sh == null then return
+    directFileOp(sh, sh.host_computer, path, wantDelete)
+end function
+
+hackGetFile = function()
+    hackFileOp(false)
+end function
+
+hackDeleteFile = function()
+    hackFileOp(true)
+end function
+
+hackDecrypt = function()
+    h = hackAsk("Hash: ")
+    if h == "" then return
+    runLog("DECIPHER " + h, GOLD)
+    runDraw
+    if app.crypto == null then
+        runLog("crypto.so is not loaded.", RED)
+        return
+    end if
+    res = app.crypto.decipher(h)
+    if res == null or res == "" then
+        runLog("Could not decipher it.", GOLD)
+    else
+        runLog("Plaintext: " + res, GREEN)
+    end if
+end function
+
+hackSmtp = function()
+    ip = hackAsk("Target IP: ")
+    if ip == "" then return
+    port = hackAsk("SMTP port (25): ")
+    if port == "" then return
+    runLog("SMTP USERS " + ip + ":" + port, GOLD)
+    runDraw
+    if app.crypto == null then
+        runLog("crypto.so is not loaded.", RED)
+        return
+    end if
+    users = app.crypto.smtp_user_list(ip, floor(val(port)))
+    if typeof(users) != "list" or users.len == 0 then
+        runLog("No users returned.", GOLD)
+        return
+    end if
+    for u in users
+        runLog("  " + u, GREEN)
+    end for
+end function
+
+// Runs the chosen script, then waits for a key.
+runHackScript = function(idx)
+    app.hackView = "run"
+    app.runLines = []
+    if idx == 0 then hackPortScan
+    if idx == 1 then hackLibScan
+    if idx == 2 then hackGetShell
+    if idx == 3 then hackLogin
+    if idx == 4 then hackResetLogin
+    if idx == 5 then hackGetFile
+    if idx == 6 then hackDeleteFile
+    if idx == 7 then hackDecrypt
+    if idx == 8 then hackSmtp
+    runLog("", WHITE)
+    runLog("Press any key to return.", WHITE)
+    runDraw
+end function
+
+hacksKey = function(key)
+    if app.hackView == "run" then
+        app.hackView = "menu"
+        return
+    end if
+    n = HACK_SCRIPTS.len
+    if key == "UpArrow" then
+        app.hackSel = (app.hackSel + n - 1) % n
+    else if key == "DownArrow" then
+        app.hackSel = (app.hackSel + 1) % n
+    else if key == "" then
+        runHackScript(app.hackSel)
+    end if
+end function
+
+hacksPage = function()
+    box(3, 3, 44, 29, "Hacks")
+    for i in range(0, HACK_SCRIPTS.len - 1)
+        bg = null
+        if i == app.hackSel then bg = RED
+        put(4, 5 + i * 2, pad(" " + HACK_SCRIPTS[i], 40), WHITE, bg)
+    end for
+    put(4, 5 + HACK_SCRIPTS.len * 2, "Up/Down pick   Enter run", GRAY)
+
+    box(48, 3, 137, 29, "Script")
+    if app.hackView == "run" then
+        credRun(50, 5, 133, 26)
+    else
+        put(50, 5, HACK_SCRIPTS[app.hackSel], GOLD)
+        put(50, 7, HACK_HELP[app.hackSel][:132], WHITE)
+        put(50, 10, "Press Enter to run. You will be asked for the inputs.", GRAY)
+    end if
+end function
+
+compactHacks = function()
+    box(3, 3, 78, 11, "Hacks")
+    maxRows = 8
+    first = 0
+    if app.hackSel >= maxRows then first = app.hackSel - maxRows + 1
+    for i in range(0, maxRows - 1)
+        idx = first + i
+        if idx >= HACK_SCRIPTS.len then break
+        bg = null
+        if idx == app.hackSel then bg = RED
+        put(4, 4 + i, pad(" " + HACK_SCRIPTS[idx], 74), WHITE, bg)
+    end for
+    gcTop = 15
+    gcH = SCREEN_HEIGHT - gcTop - 3
+    box(3, gcTop, 78, gcH, "Script")
+    if app.hackView == "run" then
+        credRun(6, gcTop + 1, 74, gcH - 2)
+    else
+        put(6, gcTop + 1, HACK_SCRIPTS[app.hackSel], GOLD)
+        put(6, gcTop + 3, HACK_HELP[app.hackSel][:74], WHITE)
+        put(6, gcTop + 5, "Enter to run", GRAY)
+    end if
+end function
+
 // ---------------------------------------------------------------- settings
 
 // Works in both layouts: the box follows SCREEN_WIDTH, so it fits wide or narrow.
@@ -3105,6 +3388,8 @@ showPage = function()
             compactMail
         else if app.page == "tools" then
             compactTools
+        else if app.page == "hacks" then
+            compactHacks
         else
             compactDashboard
         end if
@@ -3115,6 +3400,8 @@ showPage = function()
             mailPage
         else if app.page == "tools" then
             toolsPage
+        else if app.page == "hacks" then
+            hacksPage
         else
             dashboardPage
         end if
@@ -3173,9 +3460,11 @@ while true
         openMail
     else if key == "F4" then
         openTools
+    else if key == "F5" then
+        openHacks
     else if key == "F11" then
         openSettings
-    else if key == "F5" then
+    else if key == "F6" then
         if compactMode then setMode("wide") else setMode("compact")
         saveModeSetting
         app.message = "Layout: " + app.mode
@@ -3185,6 +3474,8 @@ while true
         if key.lower == "r" then refreshMail else mailKey(key)
     else if app.page == "tools" then
         toolsKey(key)
+    else if app.page == "hacks" then
+        hacksKey(key)
     else if key.lower == "r" then
         refreshWifi
     else if app.page == "wifi" then
