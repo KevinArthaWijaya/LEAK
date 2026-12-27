@@ -1,6 +1,6 @@
 // LEAK - Grey Hack
 
-VERSION = "1.15.0"
+VERSION = "1.16.0"
 
 // Pixel art: each character holds two pixels. The text color paints the upper
 // one and <mark> the lower one. One string per line, as the game requires.
@@ -241,7 +241,7 @@ SCREEN_HEIGHT = WIDE_HEIGHT
 // Column of the vertical line between the main area and the right side (wide)
 DIVIDER = 130
 
-app = {"page": "dashboard", "message": "", "device": null, "crypto": null, "networks": [], "selected": 0, "saved": {}, "connected": null, "wifiMessage": "", "mailbox": null, "mails": null, "mail": 0, "scroll": 0, "tool": 0, "mailFlags": {}, "attackPort": 0, "probeLines": [], "credView": "menu", "runLines": [], "mode": "wide", "settingSel": 0, "autoClear": true, "vulns": {}, "hackSel": 0, "hackView": "menu"}
+app = {"page": "dashboard", "message": "", "device": null, "crypto": null, "networks": [], "selected": 0, "saved": {}, "connected": null, "wifiMessage": "", "mailbox": null, "mails": null, "mail": 0, "scroll": 0, "tool": 0, "mailFlags": {}, "attackPort": 0, "probeLines": [], "credView": "menu", "runLines": [], "mode": "wide", "settingSel": 0, "autoClear": true, "vulns": {}, "hackSel": 0, "hackView": "menu", "tplView": false, "tplSel": 0}
 rows = []
 
 // ---------------------------------------------------------------- mode
@@ -509,7 +509,9 @@ end function
 startScreen = function(height)
     globals.rows = []
     globals.maskY = null
-    if not compactMode and height == SCREEN_HEIGHT and MASK_PAGES.hasIndex(app.page) then
+    maskHere = MASK_PAGES.hasIndex(app.page)
+    if app.page == "mail" and app.tplView then maskHere = false
+    if not compactMode and height == SCREEN_HEIGHT and maskHere then
         globals.maskX = MASK_PAGES[app.page][0]
         globals.maskY = MASK_PAGES[app.page][1]
         globals.maskRows = pageMask(app.page)
@@ -1324,7 +1326,7 @@ readMail = function(text)
 end function
 
 mailMessage = function()
-    return "Emails: " + app.mails.len + "   Up/Down select, Left/Right scroll, C reply, D done, L lock, X delete, R refresh"
+    return "Emails: " + app.mails.len + "   Up/Down select, Left/Right scroll, C reply, D done, L lock, X delete, T templates, R refresh"
 end function
 
 // When a mission is completed the client appends a confirmation to the same
@@ -1438,15 +1440,110 @@ readRouter = function(mail)
     end if
 end function
 
+// ---- F3 Mail: Social Engineering template helper (read-only) ------------
+// LEAK never writes the email body and never sends. It only names a fitting
+// in-game template and shows which recon values (already on the Target panel)
+// each placeholder maps to, so you fill the game's own composer by hand.
+
+// name, when-to-use, placeholder labels (resolved by seFieldValue)
+SE_TEMPLATES = [
+["Administrative action", "Pose as an administrator ordering an action. Fits Get/Delete file and record changes.", ["Admin name", "Company", "WAN IP"]],
+["Login issues", "Report trouble signing in, to be sent credentials or a reset.", ["Admin name", "Company", "Service"]],
+["Online user", "Claim to be a logged-in user who needs help.", ["Admin name", "Company"]],
+["Admin online", "Say the admin is online now to prompt a quick reply.", ["Admin name", "WAN IP"]],
+["Suspected DDoS", "Warn of an attack in progress to push them to act.", ["Company", "WAN IP"]],
+["Outdated library found", "Report a vulnerable library and version. Fits Corrupt / Sabotage pretexts.", ["Library", "WAN IP"]],
+["System information", "Ask for system details under a support pretext.", ["Admin name", "Company"]],
+["Remote login", "Request remote access to the machine.", ["Admin name", "WAN IP", "Service"]],
+["CCTV access required", "Ask for camera access.", ["Company", "WAN IP"]],
+["Suspect information", "Records request in an official tone.", ["Admin name", "Company"]],
+["Smartphone security", "Phone-security pretext.", ["Admin name", "Phone"]],
+["It's under control", "Reassure the target to lower suspicion.", ["Admin name", "Company"]],
+["Not being taken seriously", "Escalation pretext for a stalled thread.", ["Admin name", "Company"]]]
+
+// Returns [value, color] for a placeholder label, read from the chosen email's
+// recon. "-" (gray) means LEAK does not know it; read the mission email.
+seFieldValue = function(mail, label)
+    v = ""
+    if label == "Admin name" then
+        v = mail.owner["Administrative contact"]
+    else if label == "Company" then
+        v = mail.owner["Domain name"]
+    else if label == "WAN IP" then
+        v = mail.wan
+    else if label == "LAN IP" then
+        v = mail.lan
+    else if label == "Email" then
+        v = mail.owner["Email address"]
+    else if label == "Phone" then
+        v = mail.owner["Phone"]
+    else if label == "Service" or label == "Library" then
+        if mail.ports != null and mail.ports.len > 0 then v = mail.ports[0].info
+    end if
+    if v == null then v = ""
+    if v == "" then return ["- (read the mission email)", GRAY]
+    return [v, WHITE]
+end function
+
+// Which template best fits the mission type of the chosen email.
+recommendTemplate = function(mail)
+    t = ""
+    if mail.hasIndex("mtype") then t = mail.mtype
+    if t == "Credentials" then return 1
+    if t == "Corrupt data" or t == "Sabotage" then return 5
+    return 0
+end function
+
+// Drawn over the Message/Target area while app.tplView is on (wide mode).
+tplHelper = function(mail)
+    box(3, 14, 52, 18, "SE templates")
+    box(57, 14, 128, 18, "Fill from target recon")
+    rec = recommendTemplate(mail)
+    for i in SE_TEMPLATES.indexes
+        y = 16 + i
+        background = null
+        marker = "   "
+        if i == app.tplSel then
+            background = RED
+            marker = " ► "
+        end if
+        tag = ""
+        if i == rec then tag = " *"
+        put(5, y, marker, GOLD, background)
+        put(8, y, pad(pad(SE_TEMPLATES[i][0], 43) + tag, 45), WHITE, background)
+    end for
+    put(5, 31, "Up/Down pick  * suggested  T close", GRAY)
+
+    tpl = SE_TEMPLATES[app.tplSel]
+    heading = tpl[0]
+    if app.tplSel == rec then heading = heading + "   (suggested for this mission)"
+    put(59, 16, pad(heading, 122), GOLD)
+    goal = wrapText(tpl[1], 118)
+    for i in range(0, 2)
+        if i >= goal.len then break
+        put(59, 17 + i, goal[i], GRAY)
+    end for
+    put(59, 21, "Data to fill (from the Target panel):", GOLD)
+    labels = tpl[2]
+    for i in labels.indexes
+        info = seFieldValue(mail, labels[i])
+        field(59, 23 + i, labels[i], info[0], info[1])
+    end for
+    put(59, 29, "LEAK fills nothing and sends nothing. Copy these into", GRAY)
+    put(59, 30, "the game's own mail composer yourself.", GRAY)
+end function
+
 mailPage = function()
     box(3, 3, 182, 11, "Inbox")
     header = "    " + pad("Subject", 44) + pad("From", 34) + pad("WAN", 17) + pad("LAN", 17) + pad("Admin", 28) + pad("Domain", 22) + "Status"
     put(4, 4, pad(header, 180), WHITE, GOLD)
-    box(3, 14, 84, 18, "Message")
-    box(88, 14, 51, 18, "Target")
-    box(140, 14, 45, 9, "Ports")
-    box(140, 23, 45, 9, "Devices")
-    if app.mails == null or app.mails.len == 0 then return
+    if app.mails == null or app.mails.len == 0 then
+        box(3, 14, 84, 18, "Message")
+        box(88, 14, 51, 18, "Target")
+        box(140, 14, 45, 9, "Ports")
+        box(140, 23, 45, 9, "Devices")
+        return
+    end if
 
     first = 0
     if app.mail >= MAIL_ROWS then first = app.mail - MAIL_ROWS + 1
@@ -1483,6 +1580,14 @@ mailPage = function()
 
     mail = app.mails[app.mail]
     readRouter(mail)
+    if app.tplView then
+        tplHelper(mail)
+        return
+    end if
+    box(3, 14, 84, 18, "Message")
+    box(88, 14, 51, 18, "Target")
+    box(140, 14, 45, 9, "Ports")
+    box(140, 23, 45, 9, "Devices")
     for i in range(0, MESSAGE_ROWS - 1)
         if app.scroll + i >= mail.lines.len then break
         put(6, 15 + i, mail.lines[app.scroll + i], WHITE)
@@ -1520,6 +1625,17 @@ end function
 
 mailKey = function(key)
     if app.mails == null or app.mails.len == 0 then return
+    if app.tplView then
+        if key == "UpArrow" then
+            app.tplSel = (app.tplSel + SE_TEMPLATES.len - 1) % SE_TEMPLATES.len
+        else if key == "DownArrow" then
+            app.tplSel = (app.tplSel + 1) % SE_TEMPLATES.len
+        else if key.lower == "t" then
+            app.tplView = false
+            app.message = mailMessage
+        end if
+        return
+    end if
     count = app.mails.len
     if key == "UpArrow" then
         app.mail = (app.mail + count - 1) % count
@@ -1545,6 +1661,14 @@ mailKey = function(key)
         deleteMail
     else if key.lower == "c" then
         replyMail
+    else if key.lower == "t" then
+        if compactMode then
+            app.message = "Open the template helper in Wide mode (F6)"
+        else
+            app.tplView = true
+            app.tplSel = recommendTemplate(app.mails[app.mail])
+            app.message = "Template helper: Up/Down pick, T to close"
+        end if
     end if
 end function
 
@@ -1552,6 +1676,7 @@ openMail = function()
     unlockMail
     if app.mailbox == null then return
     app.page = "mail"
+    app.tplView = false
     if app.mails == null then refreshMail else app.message = mailMessage
 end function
 
