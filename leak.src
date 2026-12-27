@@ -1455,9 +1455,12 @@ SE_TEMPLATES = [
 ["Outdated library found", "Report a vulnerable library and version. Fits Corrupt / Sabotage pretexts.", ["Library", "WAN IP"]],
 ["System information", "Ask for system details under a support pretext.", ["Admin name", "Company"]],
 ["Remote login", "Request remote access to the machine.", ["Admin name", "WAN IP", "Service"]],
+["Funny game", "Reverse-shell attachment. Its IP/port is your own listener, not target recon - set the file up in the game's attachment dialog. LEAK does not arm it.", []],
+["Smartphone security", "Phone-security pretext.", ["Admin name", "Phone"]],
 ["CCTV access required", "Ask for camera access.", ["Company", "WAN IP"]],
 ["Suspect information", "Records request in an official tone.", ["Admin name", "Company"]],
-["Smartphone security", "Phone-security pretext.", ["Admin name", "Phone"]],
+["I know it was you", "Pressure/extortion template. Its input is a payout account you provide, not target recon.", []],
+["This may interest you", "Attachment-lure. The attached file is one you create and configure in-game; LEAK does not build it.", []],
 ["It's under control", "Reassure the target to lower suspicion.", ["Admin name", "Company"]],
 ["Not being taken seriously", "Escalation pretext for a stalled thread.", ["Admin name", "Company"]]]
 
@@ -1500,7 +1503,7 @@ tplHelper = function(mail)
     box(57, 14, 128, 18, "Fill from target recon")
     rec = recommendTemplate(mail)
     for i in SE_TEMPLATES.indexes
-        y = 16 + i
+        y = 15 + i
         background = null
         marker = "   "
         if i == app.tplSel then
@@ -1512,7 +1515,6 @@ tplHelper = function(mail)
         put(5, y, marker, GOLD, background)
         put(8, y, pad(pad(SE_TEMPLATES[i][0], 43) + tag, 45), WHITE, background)
     end for
-    put(5, 31, "Up/Down pick  * suggested  T close", GRAY)
 
     tpl = SE_TEMPLATES[app.tplSel]
     heading = tpl[0]
