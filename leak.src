@@ -1524,10 +1524,12 @@ tplHelper = function(mail)
         put(59, 17 + i, goal[i], GRAY)
     end for
     put(59, 21, "Data to fill (from the Target panel):", GOLD)
+    sendTo = seFieldValue(mail, "Email")
+    field(59, 23, "Send to (To:)", sendTo[0], sendTo[1])
     labels = tpl[2]
     for i in labels.indexes
         info = seFieldValue(mail, labels[i])
-        field(59, 23 + i, labels[i], info[0], info[1])
+        field(59, 24 + i, labels[i], info[0], info[1])
     end for
     put(59, 29, "LEAK fills nothing and sends nothing. Copy these into", GRAY)
     put(59, 30, "the game's own mail composer yourself.", GRAY)
